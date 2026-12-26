@@ -1,0 +1,90 @@
+name: TPoD SMP Build und Release
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'resourcepack/**'
+      - 'build-base/**'
+      - '*.gradle.kts'
+      - '.github/workflows/release.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '26'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.6.0'
+      - run: gradle --no-daemon jar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TPoD-SMP-Core
+          path: build/libs/TPoD-SMP-Core-*.jar
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: always() && !cancelled() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        if: needs.build.result == 'success'
+        with:
+          name: TPoD-SMP-Core
+          path: compiled
+      - name: Stabiles Release mit Plugin und Ressourcenpaket
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_RESULT: ${{ needs.build.result }}
+        run: |
+          set -euo pipefail
+          version=$(awk '/^version:/{print $2}' src/main/resources/plugin.yml)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tag="v$version"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag existiert bereits."
+            exit 0
+          fi
+          target="$GITHUB_SHA"
+          jar="compiled/TPoD-SMP-Core-$version.jar"
+          if [[ "$version" == 1.0.42 ]]; then
+            target=80cb8f34fb5d8ec2ef613bb2e22f4fbe5ca9c27f
+            git checkout "$target" -- dist/TPoD-SMP-Core-1.0.42.jar resourcepack/TPoD-SMP-Ressourcenpaket-1.13.zip
+            jar=dist/TPoD-SMP-Core-1.0.42.jar
+            pack=resourcepack/TPoD-SMP-Ressourcenpaket-1.13.zip
+            hash=644d18d5e1156547e651792cca36e3a8edcaaf1a
+            notes="Erstes offizielles Release mit korrigierten Chatfarben, überarbeiteten Bauhelfer-Menüs und Baugrenze Y319 in der Bauwelt. Die Kreativ-Axt kann Bereiche nach Bestätigung leeren. Markierungen verschwinden nach drei Minuten."
+          else
+            [[ "$BUILD_RESULT" == success ]]
+            meta=src/main/java/de/maxzwo/tpodsmp/PackVersion.java
+            pv=$(sed -nE 's/.*VERSION *= *"([0-9.]+)".*/\1/p' "$meta")
+            hash=$(sed -nE 's/.*SHA1 *= *"([a-f0-9]{40})".*/\1/p' "$meta")
+            pack="resourcepack/TPoD-SMP-Ressourcenpaket-$pv.zip"
+            notes=$(awk -v v="$version" '/^## /{active=($2==v);next}active' CHANGELOG.md)
+            [[ -n "$notes" ]]
+          fi
+          test -s "$jar"
+          [[ "$(sha1sum "$pack" | cut -d' ' -f1)" == "$hash" ]]
+          printf '%s\n\n%s · SHA1 `%s`\n' "$notes" "$(basename "$pack")" "$hash" > notes.md
+          gh release create "$tag" "$jar" "$pack" --target "$target" --latest --title "TPoD-SMP-Core $tag" --notes-file notes.md
