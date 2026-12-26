@@ -1,0 +1,126 @@
+name: Java-Quellarchiv wiederherstellen
+on:
+  push:
+    branches: ['archive/recover-sources']
+permissions:
+  contents: write
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VERSION: '1.0.46'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 'ebf29b598f05f9686b32e2c1b943d51f9b9570cb'
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '26'
+      - name: Release beziehen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "v$VERSION" -p "${GITHUB_REPOSITORY#*/}-$VERSION.jar" -O release.jar
+      - name: Java rekonstruieren und Klassenzuordnung erfassen
+        run: |
+          set -eu
+          curl -fsSL --retry 2 https://repo.maven.apache.org/maven2/org/vineflower/vineflower/1.12.0/vineflower-1.12.0.jar -o vineflower.jar
+          python3 - <<'PY'
+          from pathlib import Path
+          import zipfile,io,os,subprocess,re,hashlib,collections
+          v=os.environ['VERSION']
+          jar=Path('release.jar')
+          root=Path('recovered')/v
+          root.mkdir(parents=True,exist_ok=False)
+          classes={}
+          def collect(z,source):
+              for name in z.namelist():
+                  if name=='modules/usershop-integrated.jar':
+                      collect(zipfile.ZipFile(io.BytesIO(z.read(name))),name)
+                  if name.startswith(('de/maxzwo/','de/zwoyczyk/')) and name.endswith('.class'):
+                      assert '..' not in name and name not in classes
+                      classes[name]=(z.read(name),source)
+          collect(zipfile.ZipFile(jar),'Plugin')
+          assert classes
+          with zipfile.ZipFile('project.jar','w') as z:
+              for name,(data,_) in classes.items():z.writestr(name,data)
+          dst=root/'java'
+          dst.mkdir()
+          with open('decompile.log','w') as out:
+              subprocess.run(['java','-Xmx5g','-jar','vineflower.jar','--folder','--thread-count=3','--log-level=WARN','--decompiler-comments=true','project.jar',str(dst)],stdout=out,stderr=subprocess.STDOUT,check=True)
+          paths={str(p.relative_to(dst)):p for p in dst.rglob('*.java')}
+          issues=[]
+          for f,p in paths.items():
+              txt=p.read_text()
+              if not txt.strip():raise RuntimeError(f)
+              for i,line in enumerate(txt.splitlines(),1):
+                  if re.search('couldn.t be decompiled|could not be decompiled|failed to decompile|exception decompiling|Bytecode:|Unable to simplify',line,re.I):
+                      issues.append(f+':'+str(i))
+          manifest=['class\tjava\torigin\tsha256']
+          missing=[]
+          for f,(data,source) in sorted(classes.items()):
+              unit=f[:-6]
+              while unit+'.java' not in paths and '
+          PY
+      - name: Nur Quellarchiv als eigenen Commit sichern
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f -- "recovered/$VERSION"
+          git commit -m "Java-Quellarchiv $VERSION mit Klassenzuordnung sichern"
+          git rev-parse HEAD
+          gh auth setup-git
+          git push origin HEAD:refs/heads/archive/java-$VERSION
+ in unit:unit=unit.rsplit('
+          PY
+      - name: Nur Quellarchiv als eigenen Commit sichern
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f -- "recovered/$VERSION"
+          git commit -m "Java-Quellarchiv $VERSION mit Klassenzuordnung sichern"
+          git rev-parse HEAD
+          gh auth setup-git
+          git push origin HEAD:refs/heads/archive/java-$VERSION
+,1)[0]
+              unit+='.java'
+              if unit not in paths:missing.append(f)
+              manifest.append('\t'.join([f,unit,source,hashlib.sha256(data).hexdigest()]))
+          print('Coverage',len(classes),len(paths),'missing',len(missing),missing[:10],'issues',len(issues),issues[:15],flush=True)
+          if missing or not paths:raise RuntimeError('Abdeckung unvollständig')
+          (root/'classes.tsv').write_text('\n'.join(manifest)+'\n')
+          report=f"""# Java-Quellarchiv {v}
+          
+          [GitHub-Release](https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/tag/v{v}) · [Klassenzuordnung](classes.tsv) · [Java-Dateien](java/)
+          
+          Aus der veröffentlichten JAR wurden mit Vineflower 1.12.0 die eigenen Pakete unter de/maxzwo und de/zwoyczyk rekonstruiert. Bibliotheken von Drittanbietern sind ausgenommen.
+          
+          - {len(classes)} Klassendateien, einschließlich innerer und anonymer Klassen
+          - {len(paths)} Java-Dateien
+          - SHA-256 der Release-JAR: {hashlib.sha256(jar.read_bytes()).hexdigest()}
+          
+          Die Tabelle ordnet jede Klassendatei ihrer Java-Datei zu und enthält Herkunft und SHA-256 der Klasse. Vorhandene Originalquellen bleiben im Projekt erhalten. Kommentare, lokale Namen und manche Ausdrücke lassen sich aus Bytecode nicht exakt zurückgewinnen. Das Archiv ist vom Build getrennt. Es wurde weder als Ersatz für die Basis-JAR kompiliert noch auf funktionale Gleichheit getestet.
+          """
+          if issues:report+='\n## Hinweise des Decompilers\n\n'+'\n'.join('- '+i for i in issues)+'\n'
+          (root/'README.md').write_text(report)
+          PY
+      - name: Nur Quellarchiv als eigenen Commit sichern
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f -- "recovered/$VERSION"
+          git commit -m "Java-Quellarchiv $VERSION mit Klassenzuordnung sichern"
+          git rev-parse HEAD
+          gh auth setup-git
+          git push origin HEAD:refs/heads/archive/java-$VERSION
