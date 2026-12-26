@@ -1,5 +1,12 @@
 # Änderungen
 
+## 1.0.44
+
+- Bau-Welt bis Y500 mit einem eigenen Dimensionstyp für Paper 26.3. Die JAR richtet den Typ beim ersten Start in world/datapacks/TPoD-SMP-Hoehe44.zip ein. Nach dem vollständigen zweiten Start bleibt Multiverse für das Laden von minecraft:bau-welt zuständig.
+- Die alte TPoD-Bauhoehe.zip muss draußen bleiben. Vor dem Wechsel vollständiges Backup erstellen. Das Plugin sichert zusätzlich den Bauweltordner vor der Änderung. Die neue Typdatei danach nicht löschen, auch nicht bei Plugin-Updates.
+- Beim Laden werden die von Minecraft neu berechneten Höhenkarten zur Speicherung vorgemerkt. Alte Chunks können beim ersten Laden noch Warnungen auslösen.
+- Keine Änderung am Ressourcenpaket 1.14.
+
 ## 1.0.43
 
 - Bauhelfer ohne Lore bei Vanilla-Items. Texte rechts neben den Items ohne Fettdruck und Pfeile.
