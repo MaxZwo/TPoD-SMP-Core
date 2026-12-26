@@ -1,0 +1,37 @@
+npc:
+  name: Kits
+  creator: c5011df7-ccc9-4acb-bbc3-facc770e211e
+  displayName: '&6Kits'
+  type: MANNEQUIN
+  location:
+    world: pvp
+    x: -57.00046091499085
+    y: 111.0
+    z: 40.03047464643542
+    yaw: -8.25647
+    pitch: 0
+  showInTab: false
+  spawnEntity: true
+  collidable: true
+  glowing: false
+  glowingColor: white
+  turnToPlayer: true
+  turnToPlayerDistance: 20.0
+  interactionCooldown: 0
+  scale: 1.0
+  visibility_distance: 20.0
+  skin:
+    identifier: https://www.minecraftskins.com/uploads/skins/2025/05/15/violin-explorer-23272392.png?v896
+    variant: AUTO
+    mirrorSkin: false
+    value: ewogICJ0aW1lc3RhbXAiIDogMTc0NzQ4NjAyMjE2NiwKICAicHJvZmlsZUlkIiA6ICI3ZGEyYWIzYTkzY2E0OGVlODMwNDhhZmMzYjgwZTY4ZSIsCiAgInByb2ZpbGVOYW1lIiA6ICJHb2xkYXBmZWwiLAogICJzaWduYXR1cmVSZXF1aXJlZCIgOiB0cnVlLAogICJ0ZXh0dXJlcyIgOiB7CiAgICAiU0tJTiIgOiB7CiAgICAgICJ1cmwiIDogImh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMzRmZDc0ZmYwMTcwZmJkZmU0ZDMyYzEzMWEwMjJiMTJjMGNiM2NiZjEzZjZkZWI1YWM1NjY1MjJlOTU1YzQ1IgogICAgfQogIH0KfQ==
+    signature: aWLpBZ5hDS12aiudRl/9GntyEQlaYArslrKtlPMeKMuowQ+6/AYAaiDylV1GQrYjKAmh+hwEWrSyRZcBrj1ZmabEVTWHm2KQs5dp9Wonwbs3MWaxWIWlNSwfG5g5vNMbzakXwaZn1/21YPyoIqfOgfLDwCrmatAgZInFjd9n4NCRKxC7NXZXhglYNUeF2J/WpNlUXAuO9Gbbk16xnfOAafA/bAjMBDWqBfIekdvo5IfslU0Mp1OIxZmIgwmdJ23gAn835VYc/8aKkYPjQKK6i1tOsoC3AXRSzN9I3tZwbjAuddWWBkD6DCC/CqzVMUgZIzUDJJPMv8mbH095cIafjLzBXc4iURUw609sD6TyqFjN3SWZTETQhyZaZKjsYA1jZEVrgwJX9c+Akp+7k0JdaIG13fob/ffG7I5Pe+382sd0mCbUMkjlylXKFJtZz/7LRU9bdSuLIVEGT9A3mzKOKirezxYN2yEZUNCdXHupniXWCqNQjLwEmU2Rvget6hVmh+jK7czrU1f+H0YAscRjGcxy0zZqUIqFifnSqHoOfEpkUg1u8bWSTkA6qYYSuo/OnukD+HmT79yLavuY/jVgXn0Ixp4C3L/GCY6PiHC29ghVKRn2cScVdyZpVpb7P4eJp3+OFZq7Bkn28ZbrKVY5qYyA/ZD974xcnl0/6dqlZzA=
+  visibility: ALL
+  actions:
+    RIGHT_CLICK:
+      '1':
+        action: player_command
+        value: pvpkits
+  source: TPoD-SMP
+  attributes:
+    pose: STANDING

@@ -1,0 +1,10 @@
+TPoD SMP – Übernahme
+Altes TPoD-Plugin-JAR entfernen, Datenordner behalten.
+LuckPerms und AdvancedBan vorerst behalten.
+Konsole: adminrang MaxZwo Inhaber (wenn LP nicht bereits Inhaber korrekt liefert).
+/smpmigration luckperms
+/smpmigration advancedban
+/smpmigration advancedban confirm
+/adminnpc importfancy
+/adminnpc importfancy confirm
+Erst nach Prüfung der vier NPCs FancyNpcs-JAR entfernen.

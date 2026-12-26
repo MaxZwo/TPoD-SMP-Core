@@ -1,0 +1,84 @@
+befehle-regeln:
+  chatcolors:
+    items:
+      black:
+        slot: 9
+        head-value: eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNzYyN2U5NjdmZWJlNTQ5YmFhOWE0M2ZlMGMyNDViNjA3MTAyZTk3YWI5MDdmNzUyMzZhOTZlNTc0MThlNjJmNCJ9fX0=
+      dark_blue:
+        slot: 10
+        head-value: eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvM2UyYjVkZTljNmUyYjVmYTIwYzgyYzBlODlhMTc3MmFhMGQwYzIyZjk4N2VhN2QwMzg4Y2Y5MDE1MDg1ODkzYSJ9fX0=
+      dark_green:
+        slot: 11
+        head-value: eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvN2U3MDIwODJhZmI4MDE2ZGUyZTE5MDE0MzYwNWEwOGJlMDVjNGU2NmI2YTE5ODM5MDVhYjgxOTAxZGVkNDQ2NiJ9fX0=
+      dark_aqua:
+        slot: 12
+        head-value: eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNDA2NjZlYTFjNzQ4OWE3ODVkNWIyNDY5ODM3MTc4NmFkMjBmNWFmYTJlNDQwYTk3NzE4NTk3MDQ1ZTUyNGFmOSJ9fX0=
+      dark_red:
+        slot: 13
+        head-value: eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZDNmN2I5YzljOTNkMDBhNGI5NzQwZDZiYzUyODdjYTRlOTRmYzdjZjM4MDI1NDdiM2VlYmE4MzVkMmQ2MGUxYSJ9fX0=
+      dark_purple:
+        slot: 14
+        head-value: eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNDE3Yjc2YjE4OTljMjZkNGRhMjcwN2ZkMGNkZjNmOGViYmRjNjMyMDliOGNlYWUzNmQ2OGM3YjI5NjVkNjFlMCJ9fX0=
+      gold:
+        slot: 15
+        head-value: eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNzg4OGQ1NTM3OTMxMmU5MDA1YmNkNDczMThmN2ZiZDM2OWVjMmRiN2FjMzA0ODY3OTQyZmNkMGRjYzg4MzA5In19fQ==
+      gray:
+        slot: 16
+        head-value: eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvOWY4NWVjY2Y5ZjU2ZDc3Y2Y4NWM2M2JiYWU4YTQwMDYwMzJmODhiNzJlZTYwN2RkMGM4NDdlZDRkMWE4YTIzYyJ9fX0=
+      dark_gray:
+        slot: 17
+        head-value: eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZWZiY2E3ODMzNDk4NjVkZDBkNjM5YTBiNTdlNGI3NzA3MDczOTk4M2U3ZDQ5ZjBjOWUxZTllYWY4NzExNDk3OCJ9fX0=
+      blue:
+        slot: 18
+        head-value: eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNThlODllODk5NTcwOGFlZGU2MWExMjYwODUwMTQyM2E5OTc3YzkxN2QyOGI3OTA0MGExMGZiZDk1MjliM2EwMSJ9fX0=
+      green:
+        slot: 19
+        head-value: eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvN2IzMTIzZjBjMDc1ZmRmMzNiNDZhNWU1MzQ1ZDA1M2Q3NTExZTI3MmRhMzM1MzYyNTJkYzU2NmU5Mjc2MzRmMCJ9fX0=
+      aqua:
+        slot: 20
+        head-value: eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMjM2Y2ExMTdlNDRlNzMwNTIzMmZlZmE3YmJiMjc3NmUxNTgyMGI2MGNlOWMwOWMwOGRjYzJiMmYxZjljMTNkZiJ9fX0=
+      red:
+        slot: 21
+        head-value: eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNWRlZDY5N2JjNzdkNTFkN2ZkYTVhNDQ1MTU2YzgwMWE4YjIyNzNhZmVlZGE0MDY2ZDQ5NWU0M2QwYzk0MTEyMSJ9fX0=
+      light_purple:
+        slot: 22
+        head-value: eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNGY0ZjQwZGU5YTEzYTRhODM0YWRlMWJlN2UxZmIwYWFmZWEyNjQ2ZWVhNzljNDBhMTM2ZGRiZWQwYmQ5ODRkNiJ9fX0=
+      yellow:
+        slot: 23
+        head-value: eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZjYxZThiNWExODY2ZDZjOGUyNDM4Y2E4NDAzZjZlYzc2Njg2ODFjMDFkYzdjNGNlNzMwZjhmZmY4Y2EyYThkZCJ9fX0=
+      white:
+        slot: 24
+        head-value: eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZjJmZTA0NzkwMzRkZjJhODYyMTZlZGY4NjUxNzNkN2U3MzhiNTRjZmQwZTQ5NDAyOTUyYTE5Mjg3NTZhYTBiYiJ9fX0=
+      l:
+        slot: 27
+        head-value: eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNmFkY2Y5NjEwNjYxM2EzM2QzZDJhNDY0YWRiMWIxYTVjNWUwY2IxMWRjZTcyOTI2YjU5OTk0M2UzNjNkZiJ9fX0=
+      m:
+        slot: 28
+        head-value: eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvN2Y4MzM0MTUxYzIzNGY0MTY0NzExM2JlM2VhZGYyODdkMTgxNzExNWJhYzk0NDVmZmJiYmU5Y2IyYjI4NGIwIn19fQ==
+      n:
+        slot: 29
+        head-value: eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYmM0ZDc1Yjk5ZmFlYzVlMTJhZDJmOTJkYTYxYWM0OTI2MjZlNTA1YjZhODRmNmQ2OWJiZjI0OTllN2I4NDQyNyJ9fX0=
+      o:
+        slot: 30
+        head-value: eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvN2JmZjgyMTFlM2Q5ZDE2YjRjYTJjMjBjZDJhNmY5OWNjZThmZTRkOThlZjVjYTU1MTZmNTFmMjVjZjFjMzEifX19
+      r:
+        slot: 31
+        head-value: eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMzM5ODg2YTkxNDgxOTM2NDg1OTgzNzAyNGM0YmNmYTg1M2Q4NmJkODJiZTU0MTdkNjhjMDU3Yjg0MzMifX19
+      g:
+        slot: 45
+        head-value: eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvODU3ODg0MTdhNzBhYmYzMGY3MjNhNWQzYWNjYTQzOTY0NDQ5ODAzOGUwYmZlNzJjZjdiOWRmOTQwY2Q0MDNmNiJ9fX0=
+      h:
+        slot: 46
+        head-value: eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvY2FiNjFmMjhiNTBjMWM2N2UwNTliNWU0NTcyYmE1YmRiMjg4MzI0N2JkODQ1MzllZTg0Y2Y4NDdmYzgxZTIzNiJ9fX0=
+      i:
+        slot: 47
+        head-value: eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZDhkNTVkODIzYzhiOWNmZjRiYTQwMmU2NDNjYjg0MTU2MWYzOThmNjk3MDcwZGZlZWQ0NzEyNGE1YTc2NGQwNiJ9fX0=
+      j:
+        slot: 48
+        head-value: eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNDYxYTU2OTFjMjNhOWIxZmE4ODhhYzgxNGNmZjA1MWFkYmRlOTNmZTMwYjVmYTAzZmZiZGRjYzQ0MmU2Nzc2In19fQ==
+      p:
+        slot: 49
+        head-value: eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvOGQ3YmRjNzRiYzkyNGRhN2FhYzYzNGQzN2YzOGRmNWQ1M2E5M2RkNDdiZmY5ZDBlZTQxYWVhZGEzMWQ2MGY1NiJ9fX0=
+      q:
+        slot: 50
+        head-value: eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZDhhYTM2YzdhODk4MWRjODk5ZDZkN2RlZDFiMTBkYmNmYzBlNmNhNGU5YWVhMjFmZjk3OTFhMzMwYTNhZTkzMiJ9fX0=

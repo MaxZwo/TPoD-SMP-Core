@@ -1,0 +1,140 @@
+npcs:
+  71438a5a-0fb0-4cf4-aa5b-9d6bf92a5c9e:
+    name: Survival
+    creator: c5011df7-ccc9-4acb-bbc3-facc770e211e
+    displayName: '&2&lSurvival SMP'
+    type: PLAYER
+    location:
+      world: Lobby
+      x: -2.5
+      y: 124.0
+      z: 42.5
+      yaw: 178.64403
+      pitch: -2.816575
+    showInTab: false
+    spawnEntity: true
+    collidable: true
+    glowing: false
+    glowingColor: white
+    turnToPlayer: true
+    turnToPlayerDistance: 20
+    interactionCooldown: 0.0
+    scale: 1.0
+    visibility_distance: -1
+    visibility: ALL
+    skin:
+      identifier: https://www.minecraftskins.com/uploads/skins/2026/08/25/sculker-with-updated-armor-24298522.png?v971
+      variant: AUTO
+      mirrorSkin: false
+      value: ewogICJ0aW1lc3RhbXAiIDogMTc4ODAzMzQxNjQ5NSwKICAicHJvZmlsZUlkIiA6ICIwYmEyOTY4NDc3ZTc0NjYwODAzYThlOWIxMmQwNGU3NiIsCiAgInByb2ZpbGVOYW1lIiA6ICJTbG9wcGllclBhd0pvYiIsCiAgInNpZ25hdHVyZVJlcXVpcmVkIiA6IHRydWUsCiAgInRleHR1cmVzIiA6IHsKICAgICJTS0lOIiA6IHsKICAgICAgInVybCIgOiAiaHR0cDovL3RleHR1cmVzLm1pbmVjcmFmdC5uZXQvdGV4dHVyZS9kOGFkYmVlMTJiMTA0N2FjNWViZDk3OTdmOTM4Mzc5YmQwNWZiYzNlODhjMzRhOGY4MzI2NGI5OGM4MmY3MDc0IgogICAgfQogIH0KfQ==
+      signature: DeBFFlEsU4BESROu4zICfoBWtTCVN8alQ949H8YZd/qpmdHFfhLKhzXVz/R5JwZXiGl4WzeLUbCxciD5qCoeyHi5TopfDRGnps84zvpbJhb3C69iwg1Lwd0aZD+e3hcbJBwhz2EpG/BzD4nXVFW8DVdt6ULAbqyAPf23Mprj/cVTzsk/Afwy097puQg1cK+xKAJJypcHdyCURPUPObdRqMsfhnMsXhQteO5KP1iVX1vcsAoU/tVq//79JgDvlbiUrr/0QciVysGjGpnnCIuffTXX22PfbtqE7+06ZkCeO4yPt38kMBsDnQh8wSDauMbhI03Rx9y70hXQMx08f8/E6Hj7OcpU84n+3YaAsyV3R2KDnGuGuea4TA2iwOvwFVNO4LWHyl51sF8wuH8hlSoOzmDnUes8lyMCspQTOluz0tbnJ9j5l69XfAX7vgwLsyEi3kwZK0nwuTCcJabjFDnotvbRdfe7x5Srb00PnVG9il6K7ymNxtwuGFF7rZia454NEpOJ0CbV0kkPp5s0qcYRHrgDjQgM6dS/VP1hTTEKORe6qXud+uOyI7H3rN623ihvKcF26n76zqmtHIFjJVS0P8E3YbyBWoqc/Melcx4Cex/wGtqoZJJpTY5KJNC30miQJRWxuZwaBsD0R2wJNZdGGAwE+GR+Qa6kM/qTHbqAJMk=
+    equipment:
+      MAINHAND:
+        ==: org.bukkit.inventory.ItemStack
+        DataVersion: 4671
+        id: minecraft:mace
+        count: 1
+        schema_version: 1
+    actions:
+      RIGHT_CLICK:
+        '1':
+          action: player_command
+          value: survival
+  d0f2581f-6afc-4873-9f36-c0b8547dfac5:
+    name: Coming_Soon
+    creator: c5011df7-ccc9-4acb-bbc3-facc770e211e
+    displayName: '&f&lComming Soon'
+    type: PLAYER
+    location:
+      world: Lobby
+      x: 7.5
+      y: 124.0
+      z: 41.5
+      yaw: -6.508423
+      pitch: 58.858643
+    showInTab: false
+    spawnEntity: true
+    collidable: true
+    glowing: false
+    glowingColor: white
+    turnToPlayer: true
+    turnToPlayerDistance: 20
+    interactionCooldown: 0.0
+    scale: 1.0
+    visibility_distance: -1
+    visibility: ALL
+    skin:
+      mirrorSkin: true
+  17b47f4d-d1df-4a25-b96d-9bce72a4b495:
+    name: Bau-Server
+    creator: c5011df7-ccc9-4acb-bbc3-facc770e211e
+    displayName: '&9&lBau-Server'
+    type: PLAYER
+    location:
+      world: Lobby
+      x: 2.5
+      y: 124.0
+      z: 42.5
+      yaw: 179.55573
+      pitch: 0.37349617
+    showInTab: false
+    spawnEntity: true
+    collidable: true
+    glowing: false
+    glowingColor: white
+    turnToPlayer: true
+    turnToPlayerDistance: 20
+    interactionCooldown: 0.0
+    scale: 1.0
+    visibility_distance: -1
+    visibility: ALL
+    skin:
+      identifier: https://www.minecraftskins.com/uploads/skins/2026/08/15/jeleneu-builder--2-24275360.png?v971
+      variant: AUTO
+      mirrorSkin: false
+    equipment:
+      MAINHAND:
+        ==: org.bukkit.inventory.ItemStack
+        DataVersion: 4671
+        id: minecraft:oak_log
+        count: 1
+        schema_version: 1
+    actions:
+      RIGHT_CLICK:
+        '1':
+          action: player_command
+          value: bau-welt
+  0a6ff9a6-720e-4fac-a611-b270de3d0f60:
+    name: Discord
+    creator: c5011df7-ccc9-4acb-bbc3-facc770e211e
+    displayName: '&b&lDiscord'
+    type: PLAYER
+    location:
+      world: Lobby
+      x: -7.5
+      y: 124.0
+      z: 41.5
+      yaw: -176.69716
+      pitch: 8.880337
+    showInTab: false
+    spawnEntity: true
+    collidable: true
+    glowing: false
+    glowingColor: white
+    turnToPlayer: true
+    turnToPlayerDistance: 20
+    interactionCooldown: 0.0
+    scale: 1.0
+    visibility_distance: -1
+    visibility: ALL
+    skin:
+      identifier: https://www.minecraftskins.com/uploads/skins/2026/08/28/eueu2-24304692.png?v971
+      variant: SLIM
+      mirrorSkin: false
+    actions:
+      RIGHT_CLICK:
+        '1':
+          action: player_command
+          value: discord
+enabled: true
+format: 654

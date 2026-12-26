@@ -1,0 +1,136 @@
+moderation:
+  report-cooldown-seconds: 3600
+  report-max-text-length: 500
+  chatclear-lines: 250
+  reasons:
+    mute:
+      spam:
+        label: Spam
+        durations-seconds:
+        - 600
+        - 3600
+        - 21600
+        - 86400
+        - 604800
+        - 1209600
+        - 2592000
+      werbung:
+        label: Werbung
+        durations-seconds:
+        - 86400
+        - 604800
+        - 1209600
+        - 2592000
+        - 0
+      beleidigung:
+        label: Beleidigung
+        durations-seconds:
+        - 3600
+        - 21600
+        - 86400
+        - 604800
+        - 1209600
+        - 2592000
+      provokation:
+        label: Provokation
+        durations-seconds:
+        - 900
+        - 3600
+        - 21600
+        - 86400
+        - 604800
+        - 1209600
+        - 2592000
+      obszoenitaeten:
+        label: Obszönitäten
+        durations-seconds:
+        - 1800
+        - 7200
+        - 43200
+        - 86400
+        - 604800
+        - 1209600
+        - 2592000
+      diskriminierung:
+        label: Diskriminierung
+        durations-seconds:
+        - 86400
+        - 604800
+        - 1209600
+        - 2592000
+        - 0
+    ban:
+      hacking:
+        label: Hacking
+        durations-seconds:
+        - 604800
+        - 1209600
+        - 2592000
+        - 31536000
+        - 0
+      bugabuse:
+        label: Bug-Ausnutzung
+        durations-seconds:
+        - 259200
+        - 604800
+        - 1209600
+        - 2592000
+        - 7776000
+        - 0
+      betrug:
+        label: Betrug
+        durations-seconds:
+        - 259200
+        - 604800
+        - 1209600
+        - 2592000
+        - 7776000
+        - 0
+      spielerfalle:
+        label: Spielerfalle
+        durations-seconds:
+        - 86400
+        - 259200
+        - 604800
+        - 1209600
+        - 2592000
+      multiaccount:
+        label: Unerlaubte Multiaccounts
+        durations-seconds:
+        - 7776000
+        - 0
+      supportmissbrauch:
+        label: Supportmissbrauch
+        durations-seconds:
+        - 604800
+        - 1209600
+        - 2592000
+        - 7776000
+        - 0
+      bannumgehung:
+        label: Bannumgehung
+        durations-seconds:
+        - 0
+      afkfarming:
+        label: AFK-Farming
+        durations-seconds:
+        - 259200
+        - 604800
+        - 1209600
+        - 2592000
+        - 7776000
+        - 0
+    warn:
+      ermahnung:
+        label: Regelverstoß – Ermahnung
+        durations-seconds:
+        - 0
+  notes:
+  - 0 bedeutet permanent; für Ermahnungen ohne Laufzeit.
+  - Die Staffel Hacking wurde vorgegeben; die übrigen Staffeln sind anpassbare Vorschläge.
+  - Wiederholungen zählen je Spieler, Strafart und Grund. Aufgehobene Strafen zählen
+    nicht.
+  - Ein Jahr entspricht 365 Tagen. Höchste Stufe wird bei weiteren Wiederholungen
+    beibehalten.
+  rules-revision: 512
+  report-revision: 513
