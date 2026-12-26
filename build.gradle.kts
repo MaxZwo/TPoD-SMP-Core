@@ -15,7 +15,10 @@ repositories {
 dependencies {
     paperweight.paperDevBundle("26.3.build.+")
     compileOnly(files(base))
-    compileOnly("com.sk89q.worldguard:worldguard-bukkit:7.0.14")
+    compileOnly("com.sk89q.worldguard:worldguard-bukkit:7.0.14@jar")
+    compileOnly("com.sk89q.worldguard:worldguard-core:7.0.14@jar")
+    compileOnly("com.sk89q.worldedit:worldedit-core:7.3.9@jar")
+    compileOnly("com.sk89q.worldedit:worldedit-bukkit:7.3.9@jar")
 }
 
 java.toolchain.languageVersion.set(JavaLanguageVersion.of(26))
