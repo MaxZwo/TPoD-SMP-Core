@@ -77,11 +77,11 @@ final class SmpPvp28 implements Listener {
   new Kit("sword","Schwert",Material.DIAMOND_SWORD,"⚔","Ausgewogener Nahkampf mit Diamantschwert, drei Schutzstufen und Heilung."),
   new Kit("axe","Axt",Material.DIAMOND_AXE,"✦","Axt, Schild und Schwert als schnelle Alternative."),
   new Kit("bow","Bogen",Material.BOW,"➶","Fernkampf mit starkem Bogen, Diamantrüstung und Nahkampfreserve."),
-  new Kit("spear","Speer",Material.DIAMOND_SPEAR,"➤","Reichweite und Mobilität mit Rückstoß, Windladungen und Enderperlen."),
-  new Kit("mace","Mace",Material.MACE,"✦","Streitkolben mit Dichte und Windstoß, Windladungen und Enderperlen."),
+  new Kit("spear","Speer",Material.DIAMOND_SPEAR,"➤","Speer mit Ausfallschritt III, Schwert, Schild, Windladungen und Enderperlen."),
+  new Kit("mace","Mace",Material.MACE,"✦","Zwei Streitkolben für Dichte und Durchbruch, dazu Windladungen und Enderperlen."),
   new Kit("trident","Dreizack",Material.TRIDENT,"✧","Sog-Dreizack, Windstoß-II-Streitkolben und Schwert."),
   new Kit("elytra","Elytra",Material.ELYTRA,"»","Luftkampf mit Elytra, Raketen, Brustplatte, Speer und Streitkolben."),
-  new Kit("nethpot","Netherite",Material.NETHERITE_SWORD,"✚","Netherit-Ausrüstung, Heilung, Stärke, Schnelligkeit und Totem."),
+  new Kit("nethpot","Netherite Pot",Material.NETHERITE_SWORD,"✚","Netherit-Ausrüstung, Heilung, Stärke, Schnelligkeit und Totem."),
   new Kit("smp","SMP",Material.GOLDEN_APPLE,"◆","Survival-inspirierter Allrounder mit Armbrust, Schild und Totem.")
  );
  SmpPvp28(SmpCore core)throws Exception{
@@ -333,7 +333,18 @@ final class SmpPvp28 implements Listener {
   String title="&b&lMeiste "+(stat.equals("kills")?"Kills":"Tode")+" ("+List.of("Insgesamt","Monatlich","Wöchentlich").get(page)+")";
   var users=data.getConfigurationSection("players");List<UUID> ids=new ArrayList<>();if(users!=null)for(String key:users.getKeys(false))try{UUID id=UUID.fromString(key);if((!core.getConfig().getBoolean("pvp.leaderboard.exclude-team",false)||core.ranks.rank(id)<Ranks.BUILDER)&&total(id,period+stat)>0)ids.add(id);}catch(IllegalArgumentException ignored){}
   ids.sort(Comparator.<UUID>comparingLong(id->total(id,period+stat)).reversed().thenComparing(UUID::toString));
-  Component out=Style.text(title);for(int i=0;i<10;i++){String value="&a"+(i+1)+" &6- &7— &6- &a—";if(i<ids.size()){UUID id=ids.get(i);value="&a"+(i+1)+" &6- "+(core.ranks.sharedGlyphs()?"&f"+new String(Character.toChars(Ranks.glyph(core.ranks.rank(id)))):core.ranks.label(core.ranks.rank(id)))+" &f"+data.getString(path(id)+".name","Unbekannt")+" &6- &a"+total(id,period+stat);}out=out.append(Component.newline()).append(Style.text(value));}
+  Component out=Style.text(title);
+  for(int i=0;i<10;i++){
+   out=out.append(Component.newline()).append(Style.text("&a"+(i+1)+" &6- "));
+   if(i>=ids.size()){out=out.append(Style.text("&7— &6- &a—"));continue;}
+   UUID id=ids.get(i);int rank=core.ranks.rank(id);
+   Component badge=core.ranks.sharedGlyphs()
+    ?Component.text(new String(Character.toChars(Ranks.glyph(rank))),NamedTextColor.WHITE)
+      .decoration(net.kyori.adventure.text.format.TextDecoration.BOLD,false)
+      .shadowColor(net.kyori.adventure.text.format.ShadowColor.none())
+    :Style.text(core.ranks.label(rank));
+   out=out.append(badge).append(Style.text(" &f"+data.getString(path(id)+".name","Unbekannt")+" &6- &a"+total(id,period+stat)));
+  }
   return out;
  }
  void removeHolograms(){for(int i=0;i<holograms.size();i++){TextDisplay e=holograms.get(i);if(e!=null)e.remove();holograms.set(i,null);}displayedPage=-1;}
@@ -367,8 +378,18 @@ final class SmpPvp28 implements Listener {
  Dialog detailDialog(Player p,Kit k,DialogSession session){
   List<DialogBody> body=new ArrayList<>();List<ActionButton> buttons=new ArrayList<>();
   body.add(DialogBody.plainMessage(regular("&7"+k.description()+"\n\n&6Ausrüstung"),285));
-  for(ItemStack item:gear(k).all()){
-   Component text=Component.empty().append(regular("&7"+item.getAmount()+"x &f")).append(Component.translatable(item.translationKey()).color(NamedTextColor.WHITE).decoration(net.kyori.adventure.text.format.TextDecoration.BOLD,false));
+  Map<ItemStack,Integer> counts=new LinkedHashMap<>();
+  for(ItemStack item:gear(k).all()) counts.merge(item.asOne(),item.getAmount(),Integer::sum);
+  for(var entry:counts.entrySet()){
+   ItemStack item=entry.getKey();
+   Component name=Component.translatable(item.translationKey()).color(NamedTextColor.WHITE);
+   if(item.getItemMeta() instanceof PotionMeta potion){
+    var type=potion.getBasePotionType();
+    if(type==org.bukkit.potion.PotionType.STRONG_HEALING)name=regular("&fWurftrank der Heilung II");
+    if(type==org.bukkit.potion.PotionType.STRONG_SWIFTNESS)name=regular("&fWurftrank der Schnelligkeit II");
+    if(type==org.bukkit.potion.PotionType.STRONG_STRENGTH)name=regular("&fWurftrank der Stärke II");
+   }
+   Component text=Component.empty().append(name.decoration(net.kyori.adventure.text.format.TextDecoration.BOLD,false)).append(regular("&7 "+entry.getValue()+"x"));
    body.add(DialogBody.item(item,DialogBody.plainMessage(text,265),true,true,22,22));
   }
   buttons.add(action(p,session,"grant","&aKit erhalten",regular("&7Ersetzt deine bisherige Kit-Ausrüstung."),150,who->{if(grant(who,k)){dialogs.remove(who.getUniqueId());who.closeDialog();}else details(who,k);}));
@@ -401,7 +422,7 @@ final class SmpPvp28 implements Listener {
  static ItemStack enchanted(Material m,String kit,Map<Enchantment,Integer> enchantments){ItemStack i=new ItemStack(m);enchantments.forEach(i::addEnchantment);return tag(i,kit);}
  static ItemStack potion(String kit,org.bukkit.potion.PotionType type){ItemStack i=new ItemStack(Material.SPLASH_POTION);PotionMeta m=(PotionMeta)i.getItemMeta();m.setBasePotionType(type);i.setItemMeta(m);return tag(i,kit);}
  Gear gear(Kit k){
-  String id=k.id();boolean nether=Set.of("mace","nethpot").contains(id);String tier=nether?"NETHERITE":"DIAMOND";int protection=nether||id.equals("bow")?2:3;
+  String id=k.id();boolean nether=Set.of("mace","nethpot").contains(id);String tier=nether?"NETHERITE":"DIAMOND";int protection=nether?4:id.equals("bow")?2:3;
   ItemStack[] armor=new ItemStack[4];int i=0;for(String part:List.of("BOOTS","LEGGINGS","CHESTPLATE","HELMET")){
    var enchantments=new HashMap<Enchantment,Integer>();enchantments.put(Enchantment.PROTECTION,protection);enchantments.put(Enchantment.UNBREAKING,3);if(part.equals("BOOTS"))enchantments.put(Enchantment.FEATHER_FALLING,3);
    armor[i++]=enchanted(Material.valueOf(tier+"_"+part),id,enchantments);
@@ -411,22 +432,25 @@ final class SmpPvp28 implements Listener {
    case "axe"->ench(Material.DIAMOND_AXE,id,Enchantment.SHARPNESS,4);
    case "bow"->enchanted(Material.BOW,id,Map.of(Enchantment.POWER,4,Enchantment.UNBREAKING,3));
    case "trident"->enchanted(Material.TRIDENT,id,Map.of(Enchantment.RIPTIDE,3,Enchantment.UNBREAKING,3));
-   case "spear","elytra"->enchanted(Material.DIAMOND_SPEAR,id,Map.of(Enchantment.LUNGE,2,Enchantment.SHARPNESS,3));
-   case "mace"->enchanted(Material.MACE,id,Map.of(Enchantment.DENSITY,4,Enchantment.WIND_BURST,2,Enchantment.UNBREAKING,3));
-   case "nethpot"->ench(Material.NETHERITE_SWORD,id,Enchantment.SHARPNESS,4);
+   case "spear"->enchanted(Material.DIAMOND_SPEAR,id,Map.of(Enchantment.LUNGE,3,Enchantment.SHARPNESS,5,Enchantment.UNBREAKING,3));
+   case "elytra"->enchanted(Material.DIAMOND_SPEAR,id,Map.of(Enchantment.LUNGE,2,Enchantment.SHARPNESS,3));
+   case "mace"->enchanted(Material.MACE,id,Map.of(Enchantment.DENSITY,5,Enchantment.WIND_BURST,2,Enchantment.UNBREAKING,3));
+   case "nethpot"->enchanted(Material.NETHERITE_SWORD,id,Map.of(Enchantment.SHARPNESS,5,Enchantment.UNBREAKING,3,Enchantment.FIRE_ASPECT,2));
    default->ench(Material.DIAMOND_SWORD,id,Enchantment.SHARPNESS,4);
   };
-  List<ItemStack> items=new ArrayList<>(List.of(weapon,item(Material.COOKED_BEEF,24,id),item(Material.GOLDEN_APPLE,id.equals("nethpot")?3:4,id),item(Material.ENDER_PEARL,4,id)));
+  List<ItemStack> items=new ArrayList<>(List.of(weapon,item(Material.COOKED_BEEF,24,id),item(Material.GOLDEN_APPLE,nether?8:4,id),item(Material.ENDER_PEARL,nether||id.equals("spear")?8:4,id)));
   ItemStack offhand=Set.of("axe","spear","smp").contains(id)?item(Material.SHIELD,1,id):null;
+  if(id.equals("spear"))items.add(ench(Material.DIAMOND_SWORD,id,Enchantment.SHARPNESS,4));
+  if(id.equals("mace"))items.add(enchanted(Material.MACE,id,Map.of(Enchantment.BREACH,4,Enchantment.UNBREAKING,3)));
   if(Set.of("axe","bow","trident","mace").contains(id))items.add(ench(Material.DIAMOND_SWORD,id,Enchantment.SHARPNESS,2));
   if(id.equals("bow"))items.add(item(Material.ARROW,48,id));
   if(id.equals("trident"))items.add(enchanted(Material.MACE,id,Map.of(Enchantment.WIND_BURST,2,Enchantment.DENSITY,2)));
-  if(Set.of("spear","mace","elytra","trident").contains(id))items.add(item(Material.WIND_CHARGE,16,id));
+  if(Set.of("spear","mace","elytra","trident").contains(id))items.add(item(Material.WIND_CHARGE,id.equals("mace")?64:id.equals("spear")?32:16,id));
   if(id.equals("elytra")){
    var rocket=new ItemStack(Material.FIREWORK_ROCKET,16);var meta=(FireworkMeta)rocket.getItemMeta();meta.setPower(1);rocket.setItemMeta(meta);
    items.addAll(List.of(chest,enchanted(Material.MACE,id,Map.of(Enchantment.DENSITY,3,Enchantment.WIND_BURST,1)),tag(rocket,id)));
   }
-  if(id.equals("nethpot")){offhand=item(Material.TOTEM_OF_UNDYING,1,id);for(int n=0;n<8;n++)items.add(potion(id,org.bukkit.potion.PotionType.STRONG_HEALING));items.add(potion(id,org.bukkit.potion.PotionType.STRONG_SWIFTNESS));items.add(potion(id,org.bukkit.potion.PotionType.STRONG_STRENGTH));}
+  if(id.equals("nethpot")){offhand=item(Material.TOTEM_OF_UNDYING,1,id);for(int n=0;n<16;n++)items.add(potion(id,org.bukkit.potion.PotionType.STRONG_HEALING));for(int n=0;n<2;n++){items.add(potion(id,org.bukkit.potion.PotionType.STRONG_SWIFTNESS));items.add(potion(id,org.bukkit.potion.PotionType.STRONG_STRENGTH));}}
   if(id.equals("smp"))items.addAll(List.of(enchanted(Material.CROSSBOW,id,Map.of(Enchantment.QUICK_CHARGE,2,Enchantment.UNBREAKING,3)),item(Material.ARROW,24,id),item(Material.TOTEM_OF_UNDYING,1,id)));
   return new Gear(armor,offhand,items);
  }

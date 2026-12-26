@@ -1,5 +1,12 @@
 # Änderungen
 
+## 1.0.47
+
+- Rangicons der PvP-Toplisten ohne Fettdruck und Schatten.
+- Gleiche Kit-Items in der Vorschau zusammengefasst, Wurftränke nach Wirkung getrennt.
+- Mace mit Dichte und Durchbruch auf getrennten Waffen, Speer mit Ausfallschritt III und Schwert, Netherite Pot mit 16 Heiltränken und je zwei Stärke- und Schnelligkeitstränken.
+- GitHub Actions baut alle Klassen aus Quellen ohne Basis-JAR.
+
 ## 1.0.46
 
 - Bauwelt auch über den Weltschlüssel erkennen. Y500 bleibt der höchste erlaubte Block. Die zusätzlichen Prüfungen erfassen Platzierung, mehrteilige Blöcke, Kolben, Flüssigkeiten und Wachstum.
