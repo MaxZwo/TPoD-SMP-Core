@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.0.48
+
+- Stapelbare Items wie Enderperlen zeigen die Stapelgröße auch links am Symbol in der Kit-Vorschau. Die Gesamtmenge im Text und die Kit-Ausgabe bleiben gleich.
+
 ## 1.0.47
 
 - Rangicons der PvP-Toplisten ohne Fettdruck und Schatten.

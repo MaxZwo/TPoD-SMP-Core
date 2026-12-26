@@ -381,7 +381,8 @@ final class SmpPvp28 implements Listener {
   Map<ItemStack,Integer> counts=new LinkedHashMap<>();
   for(ItemStack item:gear(k).all()) counts.merge(item.asOne(),item.getAmount(),Integer::sum);
   for(var entry:counts.entrySet()){
-   ItemStack item=entry.getKey();
+   ItemStack item=entry.getKey().clone();
+   item.setAmount(Math.min(entry.getValue(),item.getMaxStackSize()));
    Component name=Component.translatable(item.translationKey()).color(NamedTextColor.WHITE);
    if(item.getItemMeta() instanceof PotionMeta potion){
     var type=potion.getBasePotionType();
