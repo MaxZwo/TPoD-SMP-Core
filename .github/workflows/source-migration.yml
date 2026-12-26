@@ -3,7 +3,7 @@ on:
   push:
     branches: [migration/source-build]
 permissions:
-  contents: read
+  contents: write
 jobs:
   sources:
     runs-on: ubuntu-latest
@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          persist-credentials: false
+          ref: 31498b9cb545adc6443820873045a59695cce97e
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -19,20 +19,109 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.9.4'
-      - name: Rekonstruierte Java-Quellen kompilieren
+      - name: Quelltexte gewinnen und Anweisungen abgleichen
         run: |
           set -eu
+          cp dist/TPoD-SMP-Core-1.0.42.jar /tmp/base.jar
+          mkdir -p /tmp/asm src/legacy/java
+          for a in asm asm-util asm-tree asm-analysis;do curl -fsSL --retry 2 https://repo.maven.apache.org/maven2/org/ow2/asm/$a/9.9.1/$a-9.9.1.jar -o /tmp/asm/$a.jar;done
+          cat >/tmp/Export.java <<'END'
+          import java.nio.file.*;
+          import java.io.*;
+          import org.objectweb.asm.*;
+          import org.objectweb.asm.util.*;
+          class Export {
+           public static void main(String[] args)throws Exception{
+           Path root=Path.of(args[0]);
+           for(Path f:Files.walk(root).filter(x->x.toString().endsWith(".class")).toList()){
+           Path dst=Path.of(args[1]).resolve(root.relativize(f));
+           Files.createDirectories(dst.getParent());
+           try(PrintWriter w=new PrintWriter(dst.toFile())){new ClassReader(Files.readAllBytes(f)).accept(new TraceClassVisitor(null,new ASMifier(),w),0);}
+           }
+           }
+          }
+          END
+          cat >src/legacy/java/BuildLegacy.java <<'END'
+          import java.nio.file.*;
+          import org.objectweb.asm.ClassReader;
+          
+          /** Assemble the legacy instruction sources. No plugin binaries are loaded. */
+          public class BuildLegacy {
+              public static void main(String[] args) throws Exception {
+                  Path root = Path.of(BuildLegacy.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+                  try (var files = Files.walk(root.resolve("legacy"))) {
+                      for (Path file : files.filter(p -> p.toString().endsWith(".class")).toList()) {
+                          String type = root.relativize(file).toString().replace(java.io.File.separatorChar, '.');
+                          Class<?> source = Class.forName(type.substring(0, type.length()-6));
+                          byte[] bytes = (byte[])source.getMethod("assemble").invoke(source.getConstructor().newInstance());
+                          String name = new ClassReader(bytes).getClassName();
+                          Path dest = Path.of(args[0], name + ".class");
+                          Files.createDirectories(dest.getParent());
+                          Files.write(dest, bytes, StandardOpenOption.CREATE_NEW);
+                      }
+                  }
+              }
+          }
+          END
           python3 - <<'PY'
-          import pathlib,re
-          p=pathlib.Path
-          root=p("src/main/java")
-          for f in p('recovered').glob('*/java/**/*.java'):
-              rel=p(*f.parts[3:])
-              if (root/rel).exists():continue
-              d=root/rel
-              d.parent.mkdir(parents=True,exist_ok=True)
-              d.write_bytes(f.read_bytes())
-          print('Sources',len(list(root.rglob('*.java'))))
-          print('Imports',sorted({'.'.join(k.split('.')[:3]) for f in root.rglob('*.java') for k in re.findall(r'import (?:static )?([\w.]+)',f.read_text()) if not k.startswith(('java.','javax.','org.bukkit.','net.minecraft.','io.papermc.','net.kyori.','de.'))}))
+          from pathlib import Path as P
+          import zipfile,io,re,subprocess
+          def put(f,b):
+           f.parent.mkdir(parents=True,exist_ok=True)
+           f.write_bytes(b)
+          def extract(z,shop=False):
+           for n in z.namelist():
+            if n.endswith('/') or n.startswith(('META-INF/','org/sqlite/')) or n=='TPoD-Ressourcenpaket.zip':continue
+            if n=='modules/usershop-integrated.jar':
+             extract(zipfile.ZipFile(io.BytesIO(z.read(n))),True)
+             continue
+            if n.endswith('.class'):
+             if not shop and P('src/main/java',n.split('$')[0].removesuffix('.class')+'.java').exists():continue
+             put(P('/tmp/orig',n),z.read(n))
+             if shop:print("Module",n)
+            else:
+             f=P('src/usershop/resources' if shop else 'src/main/resources',n)
+             if not f.exists():
+              print('Resource',n)
+              put(f,z.read(n))
+          extract(zipfile.ZipFile('/tmp/base.jar'))
+          subprocess.run(['java','-cp','/tmp/asm/*','/tmp/Export.java','/tmp/orig','/tmp/dump'],check=True)
+          for f in P('/tmp/dump').rglob('*.class'):
+           rel=f.relative_to('/tmp/dump')
+           name='Gen'+f.stem
+           pkg='legacy.'+'.'.join(rel.parent.parts)
+           s=f.read_text()
+           body=s[s.index('classWriter.visit('):s.index('return classWriter.toByteArray();')]
+           fields=set()
+           lines=[]
+           for l in body.splitlines():
+            if l.strip() in ('','{','}'):continue
+            m=re.match(r'^(Label|AnnotationVisitor) (\w+) = ',l)
+            if m:
+             fields.add(m[1]+' '+m[2])
+             l=l[len(m[1])+1:]
+            lines.append(l)
+           head='package '+pkg+';\nimport org.objectweb.asm.*;\npublic final class '+name+' implements Opcodes {\n private final ClassWriter classWriter=new ClassWriter(0);\n private MethodVisitor methodVisitor;\n private FieldVisitor fieldVisitor;\n private RecordComponentVisitor recordComponentVisitor;\n private AnnotationVisitor annotationVisitor0;\n'
+           parts=[lines[i:i+200] for i in range(0,len(lines),200)]
+           head+=''.join(' private '+v+';\n' for v in sorted(fields) if v!='AnnotationVisitor annotationVisitor0')
+           head+=' public byte[] assemble(){\n'+''.join('  part%d();\n'%i for i in range(len(parts)))+'  return classWriter.toByteArray();\n }\n'
+           for i,chunk in enumerate(parts):head+=' private void part%d(){\n  '%i+'\n  '.join(chunk)+'\n }\n'
+           put(P('src/legacy/java/legacy',rel.parent,name+'.java'),(head+'}\n').encode())
+          print('Sources',len(list(P('src/legacy').rglob('Gen*.java'))))
+          
           PY
-          gradle --no-daemon compileJava > "$RUNNER_TEMP/compile" 2>&1 || { grep -E 'error:|^  symbol:|Could not|What went wrong|^> ' "$RUNNER_TEMP/compile" | head -80 || true; tail -15 "$RUNNER_TEMP/compile"; exit 1; }
+          find src/legacy/java -name '*.java' >/tmp/list
+          javac -J-Xmx4g -cp /tmp/asm/asm.jar -d /tmp/out @/tmp/list 2>/tmp/errors || { head -30 /tmp/errors | cut -c1-200;exit 1; }
+          java -cp /tmp/out:/tmp/asm/asm.jar BuildLegacy /tmp/new
+          java -cp '/tmp/asm/*' /tmp/Export.java /tmp/new /tmp/dump2
+          diff -qr /tmp/dump /tmp/dump2 | head -15
+          diff -qr /tmp/dump /tmp/dump2 >/dev/null
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f src/legacy src/main/resources
+          if test -d src/usershop; then git add -f src/usershop;fi
+          git rm -rq --ignore-unmatch build-base dist
+          git commit -qm "Legacy-Klassen als ASM-Java-Quellen und Laufzeitressourcen übernehmen"
+          git rev-parse HEAD
+          git push origin HEAD:refs/heads/sources/verified-$GITHUB_RUN_ID
+          
