@@ -28,7 +28,8 @@ final class ChatColors40 {
    ItemStack head=CreativeAxe39.item(Material.PLAYER_HEAD,title);
    // Show the ampersand literally rather than passing it through the legacy parser.
    SkullMeta m=(SkullMeta)head.getItemMeta();
-   m.lore(List.of(Style.text("&8▸ &7Code: &f").append(Component.text("&"+code,net.kyori.adventure.text.format.NamedTextColor.WHITE)).decoration(TextDecoration.ITALIC,false),Style.text("&8▸ &7Beispiel: "+fmt+"Einen wunderschönen Tag!").decoration(TextDecoration.ITALIC,false)));
+   int[] colors={0x000000,0x0000AA,0x00AA00,0x00AAAA,0xAA0000,0xAA00AA,0xFFAA00,0xAAAAAA,0x555555,0x5555FF,0x55FF55,0x55FFFF,0xFF5555,0xFF55FF,0xFFFF55,0xFFFFFF,0xFFFFFF,0xFFFFFF,0xFFFFFF,0xFFFFFF,0xFFFFFF,0x0088FF,0x85D344,0x5A0CEC,0xE8CE9B,0x712E36,0xFC5E1F};
+   m.lore(List.of(Style.text("&8▸ &7Code: ").append(Component.text("&"+code,net.kyori.adventure.text.format.TextColor.color(colors[i]))).decoration(TextDecoration.ITALIC,false),Style.text("&8▸ &7Beispiel: "+fmt+"Einen wunderschönen Tag!").decoration(TextDecoration.ITALIC,false)));
    String encoded=CFG.getString(base+"head-value","");
    try{
     if(encoded.isEmpty())throw new IllegalArgumentException();

@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.0.43
+
+- Bauhelfer ohne Lore bei Vanilla-Items. Texte rechts neben den Items ohne Fettdruck und Pfeile.
+- Die Kreativ-Axt zeigt Luft am Ende jeder Auswahlseite. Bestätigungsmenüs haben einen flachen Hintergrund.
+- Plugin-Baugrenze für die Bauwelt auf Y500 angehoben. Die Dimension muss Y500 unterstützen.
+- Wetterbefehle für Spieler deaktiviert und aus der Befehlsübersicht entfernt. Farbcodes in /chatcolors farbig dargestellt.
+- Hologramm-Titel und Beschreibung eingerückt wie gewünscht. Die Abbaufrage zeigt das Originalitem.
+- Inhaber können Online-Inventare über /invsee mit Links-, Rechts- und Umschaltklick bearbeiten.
+- Ressourcenpaket 1.14 mit SHA1 `30643de23ecfd104726120e6767db0bb32d88bcd`.
+
 ## 1.0.42
 
 - Chatfarben korrigiert und Farbcodes im Menü weiß dargestellt.

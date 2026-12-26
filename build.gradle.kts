@@ -3,7 +3,7 @@ plugins {
     id("io.papermc.paperweight.userdev") version "2.0.0-beta.24"
 }
 
-val base = file("build-base/TPoD-SMP-Core-1.0.38.jar")
+val base = file("dist/TPoD-SMP-Core-1.0.42.jar")
 version = file("src/main/resources/plugin.yml").readLines().first { it.startsWith("version:") }.substringAfter(":").trim()
 
 repositories {

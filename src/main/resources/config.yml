@@ -179,7 +179,7 @@ tab:
   native: true
 resource-pack:
   url: ""
-  sha1: "644d18d5e1156547e651792cca36e3a8edcaaf1a"
+  sha1: "30643de23ecfd104726120e6767db0bb32d88bcd"
   required: false
 
 bedrock:

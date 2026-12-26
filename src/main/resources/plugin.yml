@@ -1,5 +1,5 @@
 name: TPoD-SMP-Core
-version: 1.0.42
+version: 1.0.43
 main: de.maxzwo.tpodsmp.SmpCore
 api-version: '26.3'
 author: maxzwo

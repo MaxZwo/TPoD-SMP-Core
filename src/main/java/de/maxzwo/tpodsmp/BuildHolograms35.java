@@ -83,9 +83,9 @@ final class BuildHolograms35 implements Listener {
  }
  void edit(Player p,Holo h){
   if(!mayEdit(p,h)){SmpCore.msg(p,"&cDu kannst hier nur deine eigenen Hologramme bearbeiten.");return;}
-  Menu m=new Menu(h,false);m.inv=Bukkit.createInventory(m,InventoryType.HOPPER,net.kyori.adventure.text.Component.text("        ").append(Style.text("&8Hologramm bearbeiten")));
-  fillSlots(m.inv);m.inv.setItem(1,menuItem(Material.NAME_TAG,"&eHologramm umbenennen","&8► &fGib dem Hologramm einen","   &fneuen Anzeigetext."));
-  m.inv.setItem(3,menuItem(Material.LAVA_BUCKET,"&cHologramm abbauen","&8► &fKlicke hier, um das &eHologramm","   &fin dein Inventar legen zu","   &flassen."));
+  Menu m=new Menu(h,false);m.inv=Bukkit.createInventory(m,InventoryType.HOPPER,CreativeAxe39.holoTitle(core,p,"Hologramm bearbeiten"));
+  fillSlots(m.inv);m.inv.setItem(1,menuItem(Material.NAME_TAG,"&eHologramm umbenennen","&8► &fGib dem Hologramm einen","  &fneuen Anzeigetext."));
+  m.inv.setItem(3,menuItem(Material.LAVA_BUCKET,"&cHologramm abbauen","&8► &fKlicke hier, um das &eHologramm","  &fin dein Inventar legen zu","  &flassen."));
   p.openInventory(m.inv);
  }
  @EventHandler(priority=EventPriority.HIGHEST) public void menuClick(InventoryClickEvent e){
@@ -109,8 +109,8 @@ final class BuildHolograms35 implements Listener {
  }
  void confirm(Player p,Holo h){
   if(!mayEdit(p,h))return;
-  Menu m=new Menu(h,true);m.inv=Bukkit.createInventory(m,InventoryType.HOPPER,net.kyori.adventure.text.Component.text("        ").append(Style.text("&8Hologramm abbauen?")));
-  for(int i=0;i<m.inv.getSize();i++)m.inv.setItem(i,CreativeAxe39.confirmFiller());m.inv.setItem(0,choice(false));m.inv.setItem(2,menuItem(Material.ARMOR_STAND,"&eHologramm"));m.inv.setItem(4,choice(true));p.openInventory(m.inv);
+  Menu m=new Menu(h,true);m.inv=Bukkit.createInventory(m,InventoryType.HOPPER,CreativeAxe39.holoTitle(core,p,"Hologramm abbauen?"));
+  for(int i=0;i<m.inv.getSize();i++)m.inv.setItem(i,CreativeAxe39.confirmFiller());m.inv.setItem(0,choice(false));m.inv.setItem(2,BuildToolNpc120.byKind("own_hologram"));m.inv.setItem(4,choice(true));p.openInventory(m.inv);
  }
  void remove(Player p,Holo h){
   if(!mayEdit(p,h))return;ItemStack token=BuildToolNpc120.byKind("own_hologram");if(!BuildShowcase121.room(p,List.of(token))){SmpCore.msg(p,"&cDein Inventar ist voll.");return;}

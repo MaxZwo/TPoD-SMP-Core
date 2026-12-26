@@ -56,10 +56,10 @@ final class BuildTools121 implements Listener {
    case "baby_milk" -> {name=gradient("Baby-Milch",0xEEE2B6,0xB8A36B).decoration(TextDecoration.BOLD,false);m.setEnchantmentGlintOverride(true);lore=new String[]{"&8▸ &fBei Verwendung auf ein &aTier","  &fwird dieses permanent in seine","  &eBabyform &fverwandelt."};}
    case "display_case" -> {name=gradient("Vitrine",0xB06B38,0xD6CFB6);lore=new String[]{"&8▸ &fDiese Vitrine lässt sich","  &aplatzieren&f. Danach kann ein","  &fbeliebiges Item hineingelegt","  &fwerden. Andere Spieler können","  &fdas Item zusammen mit der","  &fLore &einspezieren&f.","","&8▸ &bAngezeigtes Item ändern: &e'Sneak-Linksklick'"};m.setItemModel(NamespacedKey.minecraft("tpod/special/display_case"));}
    case "own_hologram" -> {name=t("&f&kG &r&e&lEigenes Hologramm &r&f&kG").decoration(TextDecoration.ITALIC,false);lore=new String[]{"&8▸ &fMit diesem Item kannst du ein","  &eeigenes Hologramm &fauf einem","  &2Block &fplatzieren."};m.setEnchantmentGlintOverride(true);}
-   case "invisible_frame" -> {name=t("&dUnsichtbarer Itemrahmen").decoration(TextDecoration.ITALIC,false);lore=new String[]{"&7Wird beim Platzieren unsichtbar."};}
-   default -> {name=t("&e"+tool.label()).decoration(TextDecoration.ITALIC,false);lore=new String[]{"&8▸ &f"+tool.description()};}
+   case "invisible_frame" -> {name=t("&dUnsichtbarer Itemrahmen").decoration(TextDecoration.ITALIC,false);}
+   default -> {name=t("&e"+tool.label()).decoration(TextDecoration.ITALIC,false);}
   }
-  if(name!=null){m.displayName(name);m.lore(Arrays.stream(lore).map(BuildTools121::t).map(c->c.decoration(TextDecoration.ITALIC,false)).toList());}
+  if(name!=null){m.displayName(name);if(lore.length>0)m.lore(Arrays.stream(lore).map(BuildTools121::t).map(c->c.decoration(TextDecoration.ITALIC,false)).toList());}
   i.setItemMeta(m);return i;
  }
  static DialogAction cb(Player p,UUID token,java.util.function.Consumer<io.papermc.paper.dialog.DialogResponseView> run){
@@ -77,16 +77,19 @@ final class BuildTools121 implements Listener {
   });
  }
  static ClickCallback.Options repeatOptions(){return ClickCallback.Options.builder().uses(ClickCallback.UNLIMITED_USES).lifetime(Duration.ofMinutes(10)).build();}
+ static Component plainToolText(Component c){
+  return c.decoration(TextDecoration.BOLD,false).children(c.children().stream().map(BuildTools121::plainToolText).toList()).replaceText(b->b.match("[▸►»] *").replacement(""));
+ }
  static ItemDialogBody toolBody(Player p,UUID token,BuildToolNpc120.Tool tool){
   ItemStack icon=BuildToolNpc120.tool(tool,1,true);
   var give=net.kyori.adventure.text.event.ClickEvent.callback(audience->grantTool(p,token,tool,audience),repeatOptions());
   var hint=net.kyori.adventure.text.event.HoverEvent.showText(t("&7Klicken, um ein Item zu erhalten."));
   var meta=icon.getItemMeta();
   Component name=meta!=null&&meta.displayName()!=null?meta.displayName():t("&e"+tool.label());
-  Component description=name.clickEvent(give).hoverEvent(hint);
+  Component description=Component.empty().append(plainToolText(name).clickEvent(give).hoverEvent(hint));
   List<Component> lore=meta==null?null:meta.lore();
-  if(lore!=null&&!lore.isEmpty()){for(Component line:lore)description=description.append(Component.newline()).append(line.clickEvent(give).hoverEvent(hint));}
-  else description=description.append(Component.newline()).append(t("&8▸ &f"+tool.description()).clickEvent(give).hoverEvent(hint));
+  if(lore!=null&&!lore.isEmpty()){for(Component line:lore)description=description.append(Component.newline()).append(plainToolText(line).clickEvent(give).hoverEvent(hint));}
+
   return DialogBody.item(icon,DialogBody.plainMessage(description,265),true,true,22,22);
  }
  static Dialog menuDialog(Player p,UUID token){
@@ -160,7 +163,7 @@ final class BuildTools121 implements Listener {
  @EventHandler(priority=EventPriority.HIGHEST) public void drink(PlayerItemConsumeEvent e){if(kind(e.getItem()).equals("baby_milk"))e.setCancelled(true);}
  static void consume(Player p){ItemStack i=p.getInventory().getItemInMainHand();if(i.getAmount()<=1)p.getInventory().setItemInMainHand(null);else i.setAmount(i.getAmount()-1);}
  static boolean mayPlace(Player p,Block target,Material material,Block against){
-  if(!allowed(p)||!target.getWorld().equals(p.getWorld())||target.getY()<p.getWorld().getMinHeight()||target.getY()>319||target.getY()>=p.getWorld().getMaxHeight()||!target.getWorld().isChunkLoaded(target.getX()>>4,target.getZ()>>4))return false;
+  if(!allowed(p)||!target.getWorld().equals(p.getWorld())||target.getY()<p.getWorld().getMinHeight()||target.getY()>500||target.getY()>=p.getWorld().getMaxHeight()||!target.getWorld().isChunkLoaded(target.getX()>>4,target.getZ()>>4))return false;
   BlockState before=target.getState();target.setType(material,false);boolean ok=false;validating=true;
   try{var event=new BlockPlaceEvent(target,before,against,p.getInventory().getItemInMainHand(),p,true,EquipmentSlot.HAND);Bukkit.getPluginManager().callEvent(event);ok=!event.isCancelled()&&event.canBuild();return ok;}finally{validating=false;if(!ok)before.update(true,false);}
  }
@@ -174,7 +177,7 @@ final class BuildTools121 implements Listener {
  static void platform(Player p,int height){
   if(!allowed(p)||!held(p).equals("aether_platform")||cooldown.getOrDefault(p.getUniqueId(),0L)>System.currentTimeMillis())return;
   Location l=p.getLocation();int y=l.getBlockY()+height-1;if(height<1||height>500-l.getBlockY()||y<l.getWorld().getMinHeight()){p.sendMessage(t("&cDiese Höhe ist nicht möglich!"));return;}
-  if(y>319||y+2>=l.getWorld().getMaxHeight()){
+  if(y>500||y+2>=l.getWorld().getMaxHeight()){
    Location at=new Location(l.getWorld(),l.getBlockX()+.5,y+1,l.getBlockZ()+.5,l.getYaw(),l.getPitch());
    if(!l.getWorld().getWorldBorder().isInside(at)||!p.teleport(at,PlayerTeleportEvent.TeleportCause.PLUGIN))return;
    p.setFlying(true);

@@ -23,14 +23,15 @@ import net.kyori.adventure.text.format.TextDecoration;
 final class SmpWorldTools35 implements Listener {
  static final Set<String> BUILD=Set.of("bauhelfer","bauwerkzeuge","head","kopf","skull","fill","weather","weater","wetter","daytime","time");
  static final Set<String> SETTINGS=Set.of("weather","weater","wetter","daytime","time","sun","clear","storm","day","night");
- static final Set<String> BUILD_PLAYER=Set.of("gm","gamemode","gm3","weather","weater","wetter","daytime","time","sun","clear","storm","day","night");
+ static final Set<String> WEATHER=Set.of("weather","weater","wetter","sun","clear","storm");
+ static final Set<String> BUILD_PLAYER=Set.of("gm","gamemode","gm3","daytime","time","day","night");
  static final Set<String> HIDDEN=Set.of("bauwerkzeuge","gm3","gamemode");
  static final Set<Material> UNSAFE=Set.of(Material.COMMAND_BLOCK,Material.CHAIN_COMMAND_BLOCK,Material.REPEATING_COMMAND_BLOCK,Material.STRUCTURE_BLOCK,Material.JIGSAW,Material.STRUCTURE_VOID,Material.SPAWNER,Material.TRIAL_SPAWNER,Material.TNT,Material.END_PORTAL,Material.END_PORTAL_FRAME,Material.NETHER_PORTAL,Material.END_GATEWAY);
  final SmpCore core;final Map<UUID,PermissionAttachment> fillPerm=new HashMap<>();final Set<UUID> heads=new HashSet<>();
  SmpWorldTools35(SmpCore c){core=c;Bukkit.getPluginManager().registerEvents(this,c);for(Player p:Bukkit.getOnlinePlayers())update(p);for(World w:Bukkit.getWorlds())initWeather(w);}
  final Map<UUID,org.bukkit.scheduler.BukkitTask> weatherTasks=new HashMap<>();
  static void clearWeather(World w){w.setStorm(false);w.setThundering(false);w.setClearWeatherDuration(0);}
- void initWeather(World w){if(!BuildToolNpc120.build(w))return;w.setGameRule(GameRules.ADVANCE_WEATHER,false);clearWeather(w);}
+ void initWeather(World w){if(!BuildToolNpc120.build(w))return;if(w.getMaxHeight()<=500)core.getLogger().warning("Bauwelt "+w.getName()+": Die Dimension endet bei Y="+(w.getMaxHeight()-1)+". Für Blöcke auf Y=500 muss die Dimension höher sein.");w.setGameRule(GameRules.ADVANCE_WEATHER,false);clearWeather(w);}
  @EventHandler public void weatherWorldLoad(org.bukkit.event.world.WorldLoadEvent e){initWeather(e.getWorld());}
  void timedWeather(World w,String kind,int ticks){
   UUID id=w.getUID();var old=weatherTasks.remove(id);if(old!=null)old.cancel();
@@ -39,7 +40,7 @@ final class SmpWorldTools35 implements Listener {
  }
  static boolean build(Player p){return BuildToolNpc120.build(p.getWorld());}
  static boolean gate(boolean old,CommandSender s,String n){return s instanceof Player p&&build(p)&&BUILD_PLAYER.contains(n)||old&&allowedCommand(s,n);}
- static boolean allowedCommand(CommandSender s,String n){return !n.equals("fill")&&(!BUILD.contains(n)||s instanceof Player p&&build(p));}
+ static boolean allowedCommand(CommandSender s,String n){if(WEATHER.contains(n))return s instanceof Player p&&build(p)&&BuildToolNpc120.core.ranks.admin(p);return !n.equals("fill")&&(!BUILD.contains(n)||s instanceof Player p&&build(p));}
  static boolean buildMode(Player p){return build(p)&&p.getGameMode()==GameMode.CREATIVE;}
  static String canonical(String text){int colon=text.lastIndexOf(':');return text.substring(colon+1).toLowerCase(Locale.ROOT);}
  static List<CommandBook.Entry> entries(List<CommandBook.Entry> entries,CommandBook b,Player p){
@@ -81,6 +82,7 @@ final class SmpWorldTools35 implements Listener {
   World w=p.getWorld();String n=name.toLowerCase(Locale.ROOT);
   boolean weather=Set.of("weather","weater","wetter","sun","clear","storm").contains(n);
   if(weather){
+   if(!core.ranks.admin(p))return SmpCore.no(s);
    boolean shortcut=Set.of("sun","clear","storm").contains(n);
    if(shortcut&&args.length!=0||!shortcut&&(args.length==0||args.length>2)){SmpCore.msg(p,"&cNutze: &7/weather <clear|rain|thunder> [Sekunden]");return true;}
    String kind=parseWeather(shortcut?n:args[0]);int ticks=6000;
@@ -96,7 +98,7 @@ final class SmpWorldTools35 implements Listener {
   w.setTime(time);p.sendActionBar(Style.text("&eTageszeit &8» &a"+switch(time.intValue()){case 1000->"Tag";case 6000->"Mittag";case 13000->"Nacht";case 18000->"Mitternacht";default->String.valueOf(time);}));return true;
  }
  List<String> worldTabs(CommandSender s,String n,String[] args){
-  if(!(s instanceof Player p)||!build(p)||args.length==0)return List.of();
+  if(!(s instanceof Player p)||!build(p)||args.length==0||WEATHER.contains(n)&&!core.ranks.admin(p))return List.of();
   List<String> options=Set.of("weather","weater","wetter").contains(n)?(args.length==1?List.of("clear","rain","thunder"):List.of()):Set.of("daytime","time").contains(n)?(args.length==1?List.of("day","noon","night","midnight","set"):args.length==2&&args[0].equalsIgnoreCase("set")?List.of("day","noon","night","midnight"):List.of()):List.of();
   return options.stream().filter(x->x.startsWith(args[args.length-1].toLowerCase(Locale.ROOT))).toList();
  }
@@ -125,7 +127,7 @@ final class SmpWorldTools35 implements Listener {
   if(material==null||(!material.isBlock()&&material!=Material.AIR)||UNSAFE.contains(material)||nbt&&!core.ranks.admin(p))return "&cDieser Block oder Block-NBT ist hier nicht erlaubt.";
   World w=p.getWorld();int x0=Math.min(a.getX(),b.getX()),x1=Math.max(a.getX(),b.getX()),y0=Math.min(a.getY(),b.getY()),y1=Math.max(a.getY(),b.getY()),z0=Math.min(a.getZ(),b.getZ()),z1=Math.max(a.getZ(),b.getZ());
   int limit=Math.min(32768,Optional.ofNullable(w.getGameRuleValue(GameRules.MAX_BLOCK_MODIFICATIONS)).orElse(32768));if(volume(a,b)>limit)return "&cDer Bereich ist zu groß (maximal "+limit+" Blöcke).";
-  if(y0<w.getMinHeight()||y1>319||y1>=w.getMaxHeight()||!w.getWorldBorder().isInside(new Location(w,x0+.5,y0,z0+.5))||!w.getWorldBorder().isInside(new Location(w,x1+.5,y1,z1+.5)))return "&cDer Bereich liegt außerhalb der Weltgrenze.";
+  if(y0<w.getMinHeight()||y1>500||y1>=w.getMaxHeight()||!w.getWorldBorder().isInside(new Location(w,x0+.5,y0,z0+.5))||!w.getWorldBorder().isInside(new Location(w,x1+.5,y1,z1+.5)))return "&cDer Bereich liegt außerhalb der Weltgrenze.";
   for(int x=x0>>4;x<=x1>>4;x++)for(int z=z0>>4;z<=z1>>4;z++)if(!w.isChunkLoaded(x,z))return "&cDer ganze Bereich muss geladen sein.";
   if(BuildShowcase121.cases.values().stream().anyMatch(c->c.world.equals(w.getUID())&&c.x>=x0&&c.x<=x1&&c.z>=z0&&c.z<=z1&&c.y<=y1&&c.y+1>=y0))return "&cIm Bereich befindet sich eine Vitrine.";
   if(BuildHolograms35.intersects(w,x0,y0,z0,x1,y1,z1))return "&cIm Bereich befindet sich ein eigenes Hologramm.";
@@ -142,15 +144,15 @@ final class SmpWorldTools35 implements Listener {
   boolean blocked=canonical(words[0]).equals("fill");if(canonical(words[0]).equals("execute"))for(int i=1;i+1<words.length;i++)if(words[i].equalsIgnoreCase("run")&&canonical(words[i+1]).equals("fill"))blocked=true;
   if(blocked){e.setCancelled(true);SmpCore.msg(e.getPlayer(),"&cDieser Befehl ist deaktiviert.");}
  }
- @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=false) public void buildHeight(org.bukkit.event.block.BlockPlaceEvent e){
+ @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=false) public void buildHeight(org.bukkit.event.block.BlockPlaceEvent e){
   if(!BuildToolNpc120.build(e.getBlockPlaced().getWorld()))return;
-  if(e.getBlockPlaced().getY()>319||(e instanceof org.bukkit.event.block.BlockMultiPlaceEvent m&&m.getReplacedBlockStates().stream().anyMatch(b->b.getY()>319))){e.setBuild(false);e.setCancelled(true);SmpCore.msg(e.getPlayer(),"&cDie maximale Bauhöhe beträgt Y=319.");}
+  if(e.getBlockPlaced().getY()>500||(e instanceof org.bukkit.event.block.BlockMultiPlaceEvent m&&m.getReplacedBlockStates().stream().anyMatch(b->b.getY()>500))){e.setBuild(false);e.setCancelled(true);SmpCore.msg(e.getPlayer(),"&cDie maximale Bauhöhe beträgt Y=500.");}
  }
  @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=false) public void canBuildHeight(org.bukkit.event.block.BlockCanBuildEvent e){
-  if(BuildToolNpc120.build(e.getBlock().getWorld())&&e.getBlock().getY()>319)e.setBuildable(false);
+  if(BuildToolNpc120.build(e.getBlock().getWorld())&&e.getBlock().getY()>500)e.setBuildable(false);
  }
  @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=false) public void bucketHeight(org.bukkit.event.player.PlayerBucketEmptyEvent e){
-  if(BuildToolNpc120.build(e.getBlock().getWorld())&&e.getBlock().getY()>319)e.setCancelled(true);
+  if(BuildToolNpc120.build(e.getBlock().getWorld())&&e.getBlock().getY()>500)e.setCancelled(true);
  }
  @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true) public void itemName(ItemSpawnEvent e){if(BuildToolNpc120.build(e.getEntity().getWorld()))BuildToolNpc120.floatingName(e.getEntity());}
 }

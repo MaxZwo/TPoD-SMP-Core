@@ -23,7 +23,7 @@ final class CommandBookSupplement30 {
   out.put("teamlist",CommandBook.open("Listet verfügbare Teammitglieder auf (ab Supporter)."));
   out.put("bauhelfer",CommandBook.open("Öffnet die kostenlosen Bauwerkzeuge in der Bauwelt."));
   out.put("head",CommandBook.args("Gibt dir den Kopf eines Spielers in der Bauwelt.","/head <Spielername>"));
-  out.put("weather",CommandBook.args("Ändert das Wetter in der Bauwelt.","/weather clear | rain | thunder [Sekunden]"));
+  out.keySet().removeAll(SmpWorldTools35.WEATHER);
   out.put("daytime",CommandBook.args("Ändert die Tageszeit in der Bauwelt.","/daytime [day|noon|night|midnight|0-23999]"));
   return Map.copyOf(out);
  }
