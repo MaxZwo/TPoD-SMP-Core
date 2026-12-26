@@ -93,24 +93,54 @@ public final class SmpCore extends TPoDPluginV254 implements Listener {
  @EventHandler(priority=EventPriority.MONITOR) public void worldMode(PlayerChangedWorldEvent e){mode(e.getPlayer());wg(e.getPlayer(),ranks.modify.contains(e.getPlayer().getUniqueId()));}
  void mode(Player p){if(p.getGameMode()==GameMode.SPECTATOR&&ranks.rank(p)>=Ranks.MODERATOR)return;if(p.getWorld().getName().equalsIgnoreCase(getConfig().getString("worlds.build","Bau-Welt")))p.setGameMode(GameMode.CREATIVE);else if(!ranks.admin(p)||!ranks.modify.contains(p.getUniqueId()))p.setGameMode(GameMode.SURVIVAL);}
  @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void gameMode(PlayerGameModeChangeEvent e){Player p=e.getPlayer();if(ranks.admin(p)||SmpWorldTools35.build(p))return;if(e.getNewGameMode()==GameMode.SPECTATOR){if(ranks.rank(p)<Ranks.MODERATOR||pvp!=null&&pvp.fighting(p.getUniqueId()))e.setCancelled(true);return;}if(e.getNewGameMode()!=(SmpPolish33.build(this,p)?GameMode.CREATIVE:GameMode.SURVIVAL))e.setCancelled(true);}
- @EventHandler public void leave(PlayerQuitEvent e){wg(e.getPlayer(),false);jumps.remove(e.getPlayer().getUniqueId());packRequests.remove(e.getPlayer().getUniqueId());packLoaded.remove(e.getPlayer().getUniqueId());if(dialogs!=null)dialogs.pending.remove(e.getPlayer().getUniqueId());}
+ @EventHandler public void leave(PlayerQuitEvent e){wg(e.getPlayer(),false);jumps.remove(e.getPlayer().getUniqueId());packFallback.remove(e.getPlayer().getUniqueId());packRequests.remove(e.getPlayer().getUniqueId());packLoaded.remove(e.getPlayer().getUniqueId());if(dialogs!=null)dialogs.pending.remove(e.getPlayer().getUniqueId());}
  @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void pad(PlayerMoveEvent e){Player p=e.getPlayer();if(e.getTo()==null||!p.getWorld().getName().equalsIgnoreCase(getConfig().getString("worlds.lobby","Lobby")))return;var b=e.getTo().getBlock();if(b.getType()!=Material.LIGHT_WEIGHTED_PRESSURE_PLATE||b.getRelative(0,-1,0).getType()!=Material.GOLD_BLOCK)return;long now=System.currentTimeMillis();if(jumps.getOrDefault(p.getUniqueId(),0L)>now)return;jumps.put(p.getUniqueId(),now+1800);Vector v=p.getLocation().getDirection().setY(0).normalize().multiply(1.7).setY(1.0);p.setFallDistance(0);p.setVelocity(v);p.playSound(p.getLocation(),Sound.ENTITY_ENDER_DRAGON_FLAP,1,1.3f);}
  @EventHandler(ignoreCancelled=true) public void fall(EntityDamageEvent e){if(e.getEntity() instanceof Player p&&e.getCause()==EntityDamageEvent.DamageCause.FALL&&p.getWorld().getName().equalsIgnoreCase(getConfig().getString("worlds.lobby","Lobby")))e.setCancelled(true);}
  // Fixed pack identity avoids duplicate requests and identifies failures for this exact ZIP.
  static final UUID PACK_ID=UUID.nameUUIDFromBytes(("TPoD-SMP:"+PackVersion.SHA1).getBytes(java.nio.charset.StandardCharsets.UTF_8));
  final Set<UUID> packRequests=ConcurrentHashMap.newKeySet(),packLoaded=ConcurrentHashMap.newKeySet();
  boolean javaPack(Player p){return !bedrock(p.getUniqueId())&&(packLoaded.contains(p.getUniqueId())||getConfig().getBoolean("resource-pack.assume-installed",false));}
- void sendPack(Player p){if(!p.isOnline()||bedrock(p.getUniqueId()))return;String url=getConfig().getString("resource-pack.url","").trim(),sha=getConfig().getString("resource-pack.sha1","").trim();
- var serverPack=Bukkit.getServerResourcePack();if(serverPack!=null&&!serverPack.getUrl().isBlank()){if(!PackVersion.SHA1.equalsIgnoreCase(serverPack.getHash()))getLogger().warning("server.properties liefert ein anderes Ressourcenpaket; bitte dieselbe ZIP "+PackVersion.VERSION+" und SHA1 eintragen oder den server.properties-Eintrag deaktivieren.");return;}
- if(url.isBlank()){if(packRequests.add(p.getUniqueId()))getLogger().warning("Ressourcenpaket: keine Download-URL in resource-pack.url; Text-/Vanilla-Anzeige aktiv.");return;}
- if(!PackVersion.SHA1.equalsIgnoreCase(sha)){if(packRequests.add(p.getUniqueId()))getLogger().warning("Ressourcenpaket: SHA1 passt nicht zu Version "+PackVersion.VERSION+". Erwartet: "+PackVersion.SHA1+"; URL und SHA1 gemeinsam aktualisieren.");return;}
- if(!packRequests.add(p.getUniqueId()))return;
- try{var uri=java.net.URI.create(url);if(!Set.of("http","https").contains(uri.getScheme())||uri.getHost()==null)throw new IllegalArgumentException("Direkte HTTP(S)-ZIP-URL erforderlich");p.setResourcePack(PACK_ID,url,java.util.HexFormat.of().parseHex(sha),Style.text("&eTPoD SMP Ressourcenpaket"),getConfig().getBoolean("resource-pack.required",false));}
- catch(Exception e){getLogger().warning("Ressourcenpaket konnte nicht angeboten werden: "+e.getMessage());}}
+ static final String PACK_URL="https://raw.githubusercontent.com/MaxZwo/TPoD-SMP-Core/40f994e8f626973d27652924cb38ae7c1efab8c5/resourcepack/TPoD-SMP-Ressourcenpaket-1.14.zip";
+ final Set<UUID> packFallback=ConcurrentHashMap.newKeySet();
+ void sendPack(Player p){
+  if(!p.isOnline()||bedrock(p.getUniqueId()))return;
+  var server=Bukkit.getServerResourcePack();
+  if(server!=null&&!server.getUrl().isBlank()){
+   if(PackVersion.SHA1.equalsIgnoreCase(server.getHash()))return;
+   if(!server.getUrl().toLowerCase(Locale.ROOT).contains("tpod-smp-ressourcenpaket")&&!"644d18d5e1156547e651792cca36e3a8edcaaf1a".equalsIgnoreCase(server.getHash())){
+    getLogger().warning("Abweichendes Serverpaket: resource-pack und resource-pack-sha1 in server.properties prüfen.");
+    return;
+   }
+   fallback(p);return;
+  }
+  String url=getConfig().getString("resource-pack.url","").trim();
+  String sha=getConfig().getString("resource-pack.sha1","").trim();
+  if(url.isBlank()||url.equals(PACK_URL)||!PackVersion.SHA1.equalsIgnoreCase(sha)){fallback(p);return;}
+  if(packRequests.add(p.getUniqueId()))offer(p,url);
+ }
+ void fallback(Player p){
+  if(!p.isOnline()||bedrock(p.getUniqueId())||packLoaded.contains(p.getUniqueId())||!packFallback.add(p.getUniqueId()))return;
+  offer(p,PACK_URL);
+ }
+ void offer(Player p,String url){
+  try{
+   var uri=java.net.URI.create(url);
+   if(uri.getHost()==null||!Set.of("http","https").contains(uri.getScheme()))throw new IllegalArgumentException("Direkte ZIP-URL erforderlich");
+   p.setResourcePack(PACK_ID,url,java.util.HexFormat.of().parseHex(PackVersion.SHA1),Style.text("&eTPoD SMP Ressourcenpaket"),getConfig().getBoolean("resource-pack.required",false));
+  }catch(Exception ex){
+   if(!url.equals(PACK_URL))fallback(p);
+   else getLogger().warning("Ressourcenpaket konnte nicht angeboten werden: "+ex.getMessage());
+  }
+ }
  @EventHandler public void pack(PlayerResourcePackStatusEvent e){var serverPack=Bukkit.getServerResourcePack();boolean fromServer=serverPack!=null&&serverPack.getId().equals(e.getID());if(!PACK_ID.equals(e.getID())&&!fromServer)return;if(fromServer&&!PackVersion.SHA1.equalsIgnoreCase(serverPack.getHash())){if(e.getStatus()!=PlayerResourcePackStatusEvent.Status.ACCEPTED)getLogger().warning("Server-Ressourcenpaket: "+e.getStatus()+"; SHA1 entspricht nicht SMP-Pack "+PackVersion.VERSION+".");return;}switch(e.getStatus()){
  case SUCCESSFULLY_LOADED->{packLoaded.add(e.getPlayer().getUniqueId());getLogger().info("SMP-Ressourcenpaket "+PackVersion.VERSION+" geladen: "+e.getPlayer().getName());}
  case ACCEPTED,DOWNLOADED->{}
- case FAILED_DOWNLOAD->{packLoaded.remove(e.getPlayer().getUniqueId());getLogger().warning("SMP-Ressourcenpaket "+PackVersion.VERSION+": "+e.getPlayer().getName()+" – FAILED_DOWNLOAD. Download im Client fehlgeschlagen: ZIP-URL muss direkt und öffentlich erreichbar sein. Erwartete SHA1: "+PackVersion.SHA1+"; aktive Quelle: "+(fromServer?"server.properties":"plugins/TPoD-SMP-Core/config.yml (resource-pack.url)"));}
+ case FAILED_DOWNLOAD,INVALID_URL->{
+  Player player=e.getPlayer();
+  if(packLoaded.contains(player.getUniqueId()))return;
+  if(!packFallback.contains(player.getUniqueId()))Bukkit.getScheduler().runTask(this,()->fallback(player));
+  else if(!fromServer)getLogger().warning("SMP-Ressourcenpaket "+PackVersion.VERSION+": GitHub-Download fehlgeschlagen für "+player.getName());
+ }
  default->{packLoaded.remove(e.getPlayer().getUniqueId());getLogger().warning("SMP-Ressourcenpaket "+PackVersion.VERSION+": "+e.getPlayer().getName()+" – "+e.getStatus()+" (direkte ZIP-URL und SHA1 prüfen)");}}
  if(presentation35!=null)presentation35.update(e.getPlayer());else ranks.refresh(e.getPlayer());}
 }

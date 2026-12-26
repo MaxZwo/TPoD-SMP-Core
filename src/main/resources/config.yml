@@ -178,7 +178,7 @@ build-world:
 tab:
   native: true
 resource-pack:
-  url: ""
+  url: "https://raw.githubusercontent.com/MaxZwo/TPoD-SMP-Core/40f994e8f626973d27652924cb38ae7c1efab8c5/resourcepack/TPoD-SMP-Ressourcenpaket-1.14.zip"
   sha1: "30643de23ecfd104726120e6767db0bb32d88bcd"
   required: false
 

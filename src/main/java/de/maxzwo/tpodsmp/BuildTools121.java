@@ -86,7 +86,7 @@ final class BuildTools121 implements Listener {
   var hint=net.kyori.adventure.text.event.HoverEvent.showText(t("&7Klicken, um ein Item zu erhalten."));
   var meta=icon.getItemMeta();
   Component name=meta!=null&&meta.displayName()!=null?meta.displayName():t("&e"+tool.label());
-  Component description=Component.empty().append(plainToolText(name).clickEvent(give).hoverEvent(hint));
+  Component description=Component.empty().append(name.clickEvent(give).hoverEvent(hint));
   List<Component> lore=meta==null?null:meta.lore();
   if(lore!=null&&!lore.isEmpty()){for(Component line:lore)description=description.append(Component.newline()).append(plainToolText(line).clickEvent(give).hoverEvent(hint));}
 

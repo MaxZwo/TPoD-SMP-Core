@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.0.45
+
+- Das SMP-Ressourcenpaket 1.14 wird bei leerer oder veralteter Plugin-Konfiguration direkt von GitHub angeboten. Bei einem fehlgeschlagenen eigenen Download gibt es einen Ersatzversuch.
+- Die Namen rechts im Bauhelfer übernehmen den Fettdruck des jeweiligen Items. Die Beschreibungen bleiben ohne Pfeile und Fettdruck.
+- /chatcolors zeigt „Chatcode“ in Grau und den wörtlichen Code in der jeweiligen Farbe als Itemnamen.
+
 ## 1.0.44
 
 - Bau-Welt bis Y500 mit einem eigenen Dimensionstyp für Paper 26.3. Die JAR richtet den Typ beim ersten Start in world/datapacks/TPoD-SMP-Hoehe44.zip ein. Nach dem vollständigen zweiten Start bleibt Multiverse für das Laden von minecraft:bau-welt zuständig.
