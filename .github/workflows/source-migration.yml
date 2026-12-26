@@ -1,0 +1,38 @@
+name: Quellmigration
+on:
+  push:
+    branches: [migration/source-build]
+permissions:
+  contents: read
+jobs:
+  sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '26'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.9.4'
+      - name: Rekonstruierte Java-Quellen kompilieren
+        run: |
+          set -eu
+          python3 - <<'PY'
+          import pathlib,re
+          p=pathlib.Path
+          root=p("src/main/java")
+          for f in p('recovered').glob('*/java/**/*.java'):
+              rel=p(*f.parts[3:])
+              if (root/rel).exists():continue
+              d=root/rel
+              d.parent.mkdir(parents=True,exist_ok=True)
+              d.write_bytes(f.read_bytes())
+          print('Sources',len(list(root.rglob('*.java'))))
+          print('Imports',sorted({'.'.join(k.split('.')[:3]) for f in root.rglob('*.java') for k in re.findall(r'import (?:static )?([\w.]+)',f.read_text()) if not k.startswith(('java.','javax.','org.bukkit.','net.minecraft.','io.papermc.','net.kyori.','de.'))}))
+          PY
+          gradle --no-daemon compileJava > "$RUNNER_TEMP/compile" 2>&1 || { grep -E 'error:|^  symbol:|Could not|What went wrong|^> ' "$RUNNER_TEMP/compile" | head -80 || true; tail -15 "$RUNNER_TEMP/compile"; exit 1; }
