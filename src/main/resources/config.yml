@@ -1,0 +1,192 @@
+# ============================================================
+# TPoD-SMP-Core - Paper 26.3
+# Farbcodes mit &: &7, &b, &c, &l usw.
+# Eine leere Permission ('') bedeutet: jeder darf es.
+# Nach Aenderungen: /tpod reload
+# ============================================================
+
+worlds:
+  lobby: 'Lobby'
+  survival: 'world'
+  build: 'Bau-Welt'
+  pvp: 'pvp'
+
+launch:
+  worlds-locked: true
+  admin-modify-bypass: false
+
+pvp:
+  spawn:
+    x: -56.5
+    y: 111.0
+    z: 44.5
+    yaw: 0.0
+
+lobby:
+  void-teleport:
+    enabled: true
+    y: 0.0
+  double-jump:
+    enabled: true
+    forward-power: 1.10
+    up-power: 0.85
+    sound:
+      enabled: true
+      volume: 0.70
+      pitch: 1.50
+
+discord:
+  message: '&8► &bDiscord &8» &bhttps://discord.gg/BYWewmdskT'
+
+homes:
+  max-homes: 1
+
+chat:
+  enabled: true
+  use-luckperms-prefix: false
+  format: '%prefix% &7| &f%player% &8» &f%message%'
+
+# ------------------------------------------------------------
+# Shulkerboxen direkt aus der Hand oeffnen
+# Rechtsklick in die Luft -> Shulker-Inventar
+# Beim Schliessen kommt die Shulker wieder zurueck.
+# Ist das Inventar voll und die Hand inzwischen belegt,
+# wird das Hand-Item gedroppt und die Shulker kommt in die Hand.
+# ------------------------------------------------------------
+shulker-air:
+  enabled: true
+  title: '&8Shulkerbox'
+  sounds:
+    enabled: true
+    volume: 1.0
+    pitch: 1.0
+
+# ------------------------------------------------------------
+# Sit-System
+# /sit -> auf der Stelle hinsetzen (nur mit Boden direkt darunter)
+# Rechtsklick auf Treppen/Stufen setzt dich direkt auf deren echte Stufenhoehe.
+# Rechtsklick auf einen Spieler -> auf dessen Kopf setzen
+# Fuer diese Funktionen gibt es absichtlich keine Permission.
+# ------------------------------------------------------------
+sit:
+  enabled: true
+  player-head-right-click: true
+  # Hoeherer Wert = Spieler sitzt tiefer.
+  ground-seat-offset-y: 1.9625
+  # Wie weit man auf einer Treppe nach vorne sitzt.
+  stair-forward-offset: 0.18
+  no-ground-message: '&cDu kannst dich nicht in der Luft hinsetzen.'
+  player-head-seat-offset-y: 0.55
+
+
+# ------------------------------------------------------------
+# Erweiterte Enderchest: 6 Reihen = 54 Slots
+# Die Inhalte sind in den Survival-Dimensionen miteinander verbunden.
+# In Lobby und Bau-Welt kann die Enderchest nicht geoeffnet werden.
+# /ec und /enderchest bleiben Admin/OP-Befehle ueber die Permissions unten.
+# ------------------------------------------------------------
+enderchest:
+  title: '&8Enderchest'
+  allowed-worlds:
+    - 'world'
+    - 'world_nether'
+    - 'world_the_end'
+
+permissions:
+  lobby: ''
+  survival: ''
+  build-world: ''
+  discord: ''
+  sethome: ''
+  home: ''
+  delhome: ''
+  shulker-air: ''
+  invsee: 'tpod.invsee'
+  enderchest: ''
+  enderchest-others: 'tpod.enderchest.others'
+
+  gamemode: 'tpod.gamemode'
+  speed: 'tpod.speed'
+  gamemode-others: 'tpod.gamemode.others'
+  enchant: 'tpod.enchant'
+  sun: 'tpod.sun'
+  clear: 'tpod.clear'
+  storm: 'tpod.storm'
+  night: 'tpod.night'
+  day: 'tpod.day'
+  reload: 'tpod.reload'
+
+messages:
+  only-player: '&cDieser Befehl kann nur von einem Spieler benutzt werden.'
+  no-permission: '&cDazu hast du keine Berechtigung.'
+  world-not-found: '&cDie Welt ''%world%'' wurde nicht gefunden.'
+  reload: '&8[&bTPoD&8] &aConfig wurde neu geladen.'
+
+  home-invalid-name: '&cDer Home-Name darf nur Buchstaben, Zahlen, _ und - enthalten.'
+  home-limit: '&cDu kannst maximal %max% Home setzen.'
+  home-set: '&aDein Home ''%home%'' wurde gesetzt.'
+  home-teleport: '&aDu wurdest zu deinem Home ''%home%'' teleportiert.'
+  home-deleted: '&aDein Home ''%home%'' wurde gelöscht.'
+  home-not-found: '&cDieses Home wurde nicht gefunden.'
+  home-error: '&cDein Home konnte nicht geladen werden.'
+
+  gamemode-usage: '&cNutze: &7/gm <0|1|2|3|survival|creative|adventure|spectator> [Spieler]'
+  speed-usage: '&cNutze: &7/speed <0.1-10>'
+  speed-range: '&cDie Geschwindigkeit muss zwischen 0.1 und 10 liegen.'
+  speed-set-walk: '&8[&bTPoD&8] &7Deine Laufgeschwindigkeit wurde auf &b%speed% &7gesetzt.'
+  speed-set-fly: '&8[&bTPoD&8] &7Deine Fluggeschwindigkeit wurde auf &b%speed% &7gesetzt.'
+  invalid-gamemode: '&cUnbekannter Gamemode.'
+  player-not-found: '&cDieser Spieler wurde nicht gefunden.'
+  enderchest-disabled-world: '&cDie Enderchest ist in dieser Welt deaktiviert.'
+  enderchest-usage: '&cNutze: &7/ec [Spieler]'
+  gamemode-set: '&8[&bTPoD&8] &7Dein Spielmodus wurde auf &b%mode% &7gesetzt.'
+  gamemode-set-other: '&8[&bTPoD&8] &7Spielmodus von &b%player% &7auf &b%mode% &7gesetzt.'
+
+  enchant-usage: '&cNutze: &7/enchant <Verzauberung> <Level 1-255>'
+  enchant-level: '&cDas Level muss zwischen 1 und 255 liegen.'
+  enchant-not-found: '&cDiese Verzauberung wurde nicht gefunden.'
+  enchant-no-item: '&cDu musst ein Item in der Hand halten.'
+  enchant-success: '&8[&bTPoD&8] &aVerzauberung &f%enchant% &aLevel &f%level% &ahinzugefügt.'
+
+  weather-clear: '&8[&bTPoD&8] &7Das Wetter wurde auf &eSonne &7gesetzt.'
+  weather-storm: '&8[&bTPoD&8] &7Das Wetter wurde auf &9Sturm &7gesetzt.'
+  time-night: '&8[&bTPoD&8] &7Die Zeit wurde auf &9Nacht &7gesetzt.'
+  time-day: '&8[&bTPoD&8] &7Die Zeit wurde auf &eTag &7gesetzt.'
+
+# InvSee / Enderchest
+# OPs haben diese Permissions standardmaessig ueber plugin.yml.
+
+# Bau-/Abbau-Reichweite in der Bau-Welt.
+build-world:
+  block-interaction-range: 6.5
+  default-block-interaction-range: 4.5
+  # Nether- und Endportale in der Bau-Welt komplett sperren.
+  # Gilt auch fuer bereits vorhandene/aktive Portale.
+  block-portals: true
+
+  # Schutzfunktionen fuer die Bau-Welt.
+  # Respawn-Anker und Endkristalle koennen nicht platziert/benutzt werden.
+  # Explosionen von Ankern, Endkristallen, Creepern und TNT werden verhindert.
+  block-respawn-anchors: true
+  block-end-crystals: true
+  block-respawn-anchor-explosions: true
+  block-end-crystal-explosions: true
+  block-creeper-explosions: true
+  block-tnt-explosions: true
+
+# Eigenständiges SMP-System
+tab:
+  native: true
+resource-pack:
+  url: ""
+  sha1: "644d18d5e1156547e651792cca36e3a8edcaaf1a"
+  required: false
+
+bedrock:
+  custom-font: false
+
+vanish:
+  pack-icon: true
+
+npcs:
+  fancy-presentation: true

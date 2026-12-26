@@ -1,0 +1,236 @@
+name: TPoD-SMP-Core
+version: 1.0.42
+main: de.maxzwo.tpodsmp.SmpCore
+api-version: '26.3'
+author: maxzwo
+description: Eigenständiger SMP-Core mit Datenübernahme aus TPoD-Plugin 2.5.4.
+softdepend:
+- LuckPerms
+- Multiverse-Core
+- Multiverse-Inventories
+- WorldGuard
+- FastAsyncWorldEdit
+- WorldEdit
+- TAB
+- FancyNpcs
+- AdvancedBan
+- floodgate
+- Geyser-Spigot
+- ViaVersion
+- Vanishpp
+commands:
+  chatcolors:
+    description: Zeigt Chatfarben und Formatierungen.
+    usage: /chatcolors
+  weather:
+    description: Ändert das Wetter in der Bauwelt.
+    aliases: [weater, wetter]
+    usage: /weather <clear|rain|thunder> [Sekunden]
+  daytime:
+    description: Ändert die Tageszeit in der Bauwelt.
+    aliases: [time]
+    usage: /daytime [day|noon|night|midnight|0-23999]
+  bauhelfer:
+    description: Öffnet das Bauhelfer-Menü in der Bauwelt.
+    usage: /bauhelfer
+  head:
+    description: Gibt dir einen Spielerkopf in der Bauwelt.
+    aliases: [kopf, skull]
+    usage: /head <Spielername>
+  bug:
+    description: Zeigt Hilfe zur Fehlermeldung.
+    aliases: [bugs]
+    usage: /bug
+  support:
+    description: Öffnet das Support-Dialogmenü.
+    usage: /support
+  ping:
+    description: Misst deinen Ping in fünf Messungen.
+    usage: /ping
+  teamchat:
+    description: Privater Teamchat ab Supporter.
+    aliases: [tc]
+    usage: /teamchat <Nachricht>
+  teamlist:
+    description: Zeigt verfügbare Teammitglieder ab Supporter.
+    usage: /teamlist
+  gm3:
+    description: Wechselt den eigenen Zuschauermodus ab Moderator.
+    usage: /gm3
+  adminkits:
+    description: Setzt PvP-Kit-Ausrüstung zurück.
+    usage: /adminkits reset <Spieler|alle>
+  adminweltreset:
+    description: Verwaltet die gespeicherten Vorlagen von Spawn und PvP.
+    usage: /adminweltreset status|speichern|aktivieren|deaktivieren|abbrechen
+  pvp:
+    description: Teleportiert in die PvP-Arena.
+  pvpkits:
+    description: Internes Kits-Menue.
+  adminworlds:
+    description: Sperrt oder oeffnet Welten.
+    usage: /adminworlds open|close|status
+  adminrest:
+    description: Kontrollierter Survival-Reset.
+    usage: /adminrest [confirm <Code>|cancel]
+  befehle:
+    description: Öffnet das Befehlsbuch mit deinen verfügbaren Befehlen.
+    aliases: [command, commands, befehl, befehlsbuch]
+    usage: /befehle
+  streamermode:
+    description: Schaltet den Streamermode ab Streamer um.
+    aliases: [streamermodus]
+    usage: /streamermode
+  werbung:
+    description: Verwaltet deine Twitch-Werbung ab Streamer.
+    usage: /werbung <link|description|broadcast>
+  vanish:
+    description: Schaltet Vanish ab Moderator um.
+    aliases: [v]
+    usage: /vanish
+  spawn:
+    description: Teleportiert zum Lobby-Spawn.
+    usage: /spawn
+  lobby:
+    description: Teleportiert zum Lobby-Spawn.
+    usage: /lobby
+  discord:
+    description: Zeigt den Discord-Link.
+    usage: /discord
+  survival:
+    description: Teleportiert in die Survival-Welt.
+    usage: /survival
+  bau-welt:
+    description: Teleportiert in die Bau-Welt.
+    usage: /bau-welt
+    aliases:
+    - bauwelt
+  sit:
+    description: Setzt dich hin.
+    usage: /sit
+  invsee:
+    description: Oeffnet das Inventar eines Spielers.
+    usage: /invsee <Spieler>
+  ec:
+    description: Oeffnet eine Enderchest.
+    usage: /ec [Spieler]
+    aliases:
+    - enderchest
+  sethome:
+    description: Setzt ein Home.
+    usage: /sethome [Name]
+  home:
+    description: Teleportiert zu einem Home.
+    usage: /home [Name]
+    aliases:
+    - homes
+    - homelist
+  delhome:
+    description: Löscht ein Home.
+    usage: /delhome [Name]
+  gm:
+    description: Kurzform fuer Gamemode.
+    usage: /gm <0|1|2|3|survival|creative|adventure|spectator> [Spieler]
+  speed:
+    description: Setzt deine Lauf- oder Fluggeschwindigkeit.
+    usage: /speed <0.1-10>
+  enchant:
+    description: Verzaubert das Item in der Hand mit Level 1-255.
+    usage: /enchant <Verzauberung> <Level>
+  sun:
+    description: Setzt sonniges Wetter.
+    usage: /sun
+  clear:
+    description: Setzt klares Wetter.
+    usage: /clear
+  storm:
+    description: Setzt Sturm.
+    usage: /storm
+  night:
+    description: Setzt Nacht.
+    usage: /night
+  day:
+    description: Setzt Tag.
+    usage: /day
+  tpod:
+    description: TPoD Admin-Befehl.
+    usage: /tpod reload
+  rang:
+    description: 'TPoD SMP: rang'
+  adminrang:
+    description: 'TPoD SMP: adminrang'
+  modify:
+    description: 'TPoD SMP: modify'
+  adminnpc:
+    description: 'TPoD SMP: adminnpc'
+  adminmotd:
+    description: 'TPoD SMP: adminmotd'
+  wartungsarbeiten:
+    description: 'TPoD SMP: wartungsarbeiten'
+  adminserverneustart:
+    description: 'TPoD SMP: adminserverneustart'
+  adminwhitelist:
+    description: 'TPoD SMP: adminwhitelist'
+  smpmigration:
+    description: 'TPoD SMP: smpmigration'
+  homerename:
+    description: 'TPoD SMP: homerename'
+  tpa:
+    description: 'TPoD SMP: tpa'
+  tpahere:
+    description: 'TPoD SMP: tpahere'
+  tpaccept:
+    description: 'TPoD SMP: tpaccept'
+  tpadeny:
+    aliases: [tpdeny]
+    description: 'TPoD SMP: tpadeny'
+  tpacancel:
+    description: 'TPoD SMP: tpacancel'
+  ban:
+    description: 'TPoD SMP: ban'
+  tempban:
+    description: 'TPoD SMP: tempban'
+  unban:
+    description: 'TPoD SMP: unban'
+  mute:
+    description: 'TPoD SMP: mute'
+  tempmute:
+    description: 'TPoD SMP: tempmute'
+  unmute:
+    description: 'TPoD SMP: unmute'
+  kick:
+    description: 'TPoD SMP: kick'
+  warn:
+    description: Ermahnt einen Spieler.
+  chatclear:
+    description: Leert den öffentlichen Chat.
+  history:
+    description: 'TPoD SMP: history'
+  report:
+    description: Meldet einen Spieler.
+  reports:
+    description: Offene Meldungen.
+  bauwerkzeuge:
+    description: Internes Bauhelfer-Menue.
+    usage: /bauwerkzeuge
+permissions:
+  tpod.gamemode:
+    description: Erlaubt /gm fuer den eigenen Spielmodus.
+    default: false
+  tpod.gamemode.others:
+    description: Erlaubt /gm fuer andere Spieler.
+    default: false
+  tpod.speed:
+    description: Erlaubt /speed.
+    default: false
+  tpod.invsee:
+    description: Erlaubt /invsee.
+    default: false
+  tpod.enderchest:
+    description: Erlaubt /ec und /enderchest.
+    default: false
+  tpod.enderchest.others:
+    description: Erlaubt fremde Enderchests zu oeffnen.
+    default: false
+  tpodsmp.visualizer:
+    default: false
