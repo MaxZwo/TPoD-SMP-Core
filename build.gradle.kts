@@ -1,0 +1,37 @@
+plugins {
+    java
+    id("io.papermc.paperweight.userdev") version "2.0.0-beta.24"
+}
+
+val base = file("build-base/TPoD-SMP-Core-1.0.38.jar")
+version = file("src/main/resources/plugin.yml").readLines().first { it.startsWith("version:") }.substringAfter(":").trim()
+
+repositories {
+    mavenCentral()
+    maven("https://repo.papermc.io/repository/maven-public/")
+    maven("https://maven.enginehub.org/repo/")
+}
+
+dependencies {
+    paperweight.paperDevBundle("26.3.build.+")
+    compileOnly(files(base))
+    compileOnly("com.sk89q.worldguard:worldguard-bukkit:7.0.14")
+}
+
+java.toolchain.languageVersion.set(JavaLanguageVersion.of(26))
+sourceSets.main { java.exclude("**/patch*/**") }
+tasks.compileJava {
+    options.encoding = "UTF-8"
+    options.release.set(25)
+}
+tasks.jar {
+    archiveFileName.set("TPoD-SMP-Core-${project.version}.jar")
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from("src/main/java/de/maxzwo/tpodsmp") {
+        include("*.java")
+        into("META-INF/tpod-smp-source")
+    }
+    from(zipTree(base)) {
+        exclude("META-INF/MANIFEST.MF", "plugin.yml", "config.yml")
+    }
+}
