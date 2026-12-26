@@ -53,7 +53,7 @@ final class BuildHeight44 implements Listener {
         var registry = server.registryAccess();
         var current = LevelStorageSource.readExistingSavedData(storage,key,registry,WorldGenSettings.TYPE)
             .getOrThrow().dimensions().get(LevelStem.OVERWORLD).orElseThrow().type();
-        if (current.is(Identifier.parse(TYPE))) return;
+        if (current.is(Identifier.parse(TYPE))) {HeightWarnings46.start(core);return;}
         if (!current.is(Identifier.parse("minecraft:overworld")) || current.value().minY()!=-64 || current.value().height()!=384)
             throw new IOException("Unerwarteter Dimensionstyp der Bauwelt.");
         Path pack = packs.resolve(PACK);
@@ -118,6 +118,7 @@ final class BuildHeight44 implements Listener {
                 } catch (IOException restore) {throw new RestoreFailed("Rücksicherung nötig: "+original,restore);}
                 throw new IOException("Alte Dimensionsdatei wiederhergestellt.",failure);
             }
+            HeightWarnings46.start(core);
             core.getLogger().info("Bau-Welt auf Y500 umgestellt. "+PACK+" dauerhaft installiert lassen.");
         } finally {Files.deleteIfExists(tmp);}
     }
@@ -128,6 +129,7 @@ final class BuildHeight44 implements Listener {
 
     static void listen(SmpCore core) {
         Bukkit.getPluginManager().registerEvents(new BuildHeight44(),core);
+        HeightWarnings46.reportPeriodically(core);
         World w=Bukkit.getWorld(WORLD);
         if(w!=null){
             core.getLogger().info("Bau-Welt: technische Obergrenze Y="+(w.getMaxHeight()-1)+", Plugin-Grenze Y=500.");
@@ -144,7 +146,15 @@ final class BuildHeight44 implements Listener {
         int height=chunk.getWorld().getMaxHeight()-chunk.getWorld().getMinHeight();
         var pdc=chunk.getPersistentDataContainer();
         if (pdc.getOrDefault(SAVED,PersistentDataType.INTEGER,0)==height) return;
+        var handle=((org.bukkit.craftbukkit.CraftChunk)chunk).getHandle(net.minecraft.world.level.chunk.status.ChunkStatus.FULL);
+        if(height==576){
+            net.minecraft.world.level.levelgen.Heightmap.primeHeightmaps(handle,
+                java.util.EnumSet.of(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE,
+                    net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR,
+                    net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING,
+                    net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES));
+        }
         pdc.set(SAVED,PersistentDataType.INTEGER,height);
-        ((org.bukkit.craftbukkit.CraftChunk)chunk).getHandle(net.minecraft.world.level.chunk.status.ChunkStatus.FULL).markUnsaved();
+        handle.markUnsaved();
     }
 }

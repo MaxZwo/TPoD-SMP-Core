@@ -6,6 +6,8 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.*;
 import org.bukkit.event.*;
 import org.bukkit.event.player.*;
+import org.bukkit.event.block.*;
+import org.bukkit.event.world.StructureGrowEvent;
 import org.bukkit.event.entity.*;
 import org.bukkit.inventory.*;
 import org.bukkit.inventory.meta.SkullMeta;
@@ -144,6 +146,40 @@ final class SmpWorldTools35 implements Listener {
   boolean blocked=canonical(words[0]).equals("fill");if(canonical(words[0]).equals("execute"))for(int i=1;i+1<words.length;i++)if(words[i].equalsIgnoreCase("run")&&canonical(words[i+1]).equals("fill"))blocked=true;
   if(blocked){e.setCancelled(true);SmpCore.msg(e.getPlayer(),"&cDieser Befehl ist deaktiviert.");}
  }
+ static boolean above(Block b){return b.getY()>500&&BuildToolNpc120.build(b.getWorld());}
+ @EventHandler(priority=EventPriority.HIGHEST)
+ public void ceilingUse(PlayerInteractEvent e){
+  if(e.getAction()!=Action.RIGHT_CLICK_BLOCK||e.getClickedBlock()==null||e.getItem()==null)return;
+  Block b=e.getClickedBlock();
+  if(b.getY()<500||!BuildToolNpc120.build(b.getWorld()))return;
+  Material m=e.getItem().getType();
+  if(!m.isBlock()&&!m.name().endsWith("_BUCKET")&&m!=Material.ARMOR_STAND&&m!=Material.ITEM_FRAME&&m!=Material.GLOW_ITEM_FRAME)return;
+  if(b.getY()+e.getBlockFace().getModY()>500&&!b.isReplaceable()){
+   e.setUseItemInHand(Event.Result.DENY);
+   e.getPlayer().sendActionBar(Style.text("&cDie maximale Bauhöhe beträgt Y=500."));
+  }
+ }
+ @EventHandler(priority=EventPriority.HIGHEST)
+ public void multiCeiling(BlockMultiPlaceEvent e){
+  if(e.getReplacedBlockStates().stream().anyMatch(s->s.getY()>500&&BuildToolNpc120.build(s.getWorld()))){
+   e.setBuild(false);e.setCancelled(true);
+  }
+ }
+ @EventHandler(priority=EventPriority.HIGHEST)
+ public void pistonCeiling(BlockPistonExtendEvent e){
+  if(e.getDirection()==org.bukkit.block.BlockFace.UP&&BuildToolNpc120.build(e.getBlock().getWorld())
+     &&(e.getBlock().getY()>=500||e.getBlocks().stream().anyMatch(b->b.getY()>=500)))e.setCancelled(true);
+ }
+ @EventHandler(priority=EventPriority.HIGHEST)
+ public void spreadCeiling(BlockFromToEvent e){if(above(e.getToBlock()))e.setCancelled(true);}
+ @EventHandler(priority=EventPriority.HIGHEST)
+ public void growthCeiling(StructureGrowEvent e){
+  if(BuildToolNpc120.build(e.getWorld())&&e.getBlocks().stream().anyMatch(s->s.getY()>500))e.setCancelled(true);
+ }
+ @EventHandler(priority=EventPriority.HIGHEST)
+ public void growCeiling(BlockGrowEvent e){if(above(e.getBlock()))e.setCancelled(true);}
+ @EventHandler(priority=EventPriority.HIGHEST)
+ public void entityCeiling(EntityChangeBlockEvent e){if(above(e.getBlock())&&!e.getTo().isAir())e.setCancelled(true);}
  @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=false) public void buildHeight(org.bukkit.event.block.BlockPlaceEvent e){
   if(!BuildToolNpc120.build(e.getBlockPlaced().getWorld()))return;
   if(e.getBlockPlaced().getY()>500||(e instanceof org.bukkit.event.block.BlockMultiPlaceEvent m&&m.getReplacedBlockStates().stream().anyMatch(b->b.getY()>500))){e.setBuild(false);e.setCancelled(true);SmpCore.msg(e.getPlayer(),"&cDie maximale Bauhöhe beträgt Y=500.");}

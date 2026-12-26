@@ -42,7 +42,7 @@ final class BuildToolNpc120 implements Listener {
         Inventory inventory;
         public Inventory getInventory(){return inventory;}
     }
-    static boolean build(World w){return core!=null&&w!=null&&w.getName().equalsIgnoreCase(core.getConfig().getString("worlds.build","Bau-Welt"));}
+    static boolean build(World w){return core!=null&&w!=null&&(w.getKey().equals(NamespacedKey.minecraft("bau-welt"))||w.getName().equalsIgnoreCase(core.getConfig().getString("worlds.build","Bau-Welt")));}
     static boolean allowed(Player p){return build(p.getWorld())&&p.getGameMode()==GameMode.CREATIVE;}
     static boolean tagged(ItemStack item){return item!=null&&!item.getType().isAir()&&item.hasItemMeta()&&item.getItemMeta().getPersistentDataContainer().has(ITEM_KEY,PersistentDataType.BYTE);}
     static final NamespacedKey KIND=new NamespacedKey("tpodsmp","bauwerkzeug_kind");

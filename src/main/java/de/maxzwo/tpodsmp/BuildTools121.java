@@ -88,7 +88,18 @@ final class BuildTools121 implements Listener {
   Component name=meta!=null&&meta.displayName()!=null?meta.displayName():t("&e"+tool.label());
   Component description=Component.empty().append(name.clickEvent(give).hoverEvent(hint));
   List<Component> lore=meta==null?null:meta.lore();
-  if(lore!=null&&!lore.isEmpty()){for(Component line:lore)description=description.append(Component.newline()).append(plainToolText(line).clickEvent(give).hoverEvent(hint));}
+  if(lore!=null){
+   boolean first=true;
+   for(Component line:lore){
+    if(net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(line).isBlank()){
+     if(!first)break;
+     continue;
+    }
+    if(first)description=description.append(Component.newline());
+    description=description.append(Component.newline()).append(plainToolText(line).clickEvent(give).hoverEvent(hint));
+    first=false;
+   }
+  }
 
   return DialogBody.item(icon,DialogBody.plainMessage(description,265),true,true,22,22);
  }

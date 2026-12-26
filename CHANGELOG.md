@@ -1,5 +1,12 @@
 # Änderungen
 
+## 1.0.46
+
+- Bauwelt auch über den Weltschlüssel erkennen. Y500 bleibt der höchste erlaubte Block. Die zusätzlichen Prüfungen erfassen Platzierung, mehrteilige Blöcke, Kolben, Flüssigkeiten und Wachstum.
+- Höhenkarten bestehender Chunks bei der Umstellung auf 576 Blöcke neu berechnen und zur Speicherung markieren. Wiederholungen der Warnung „expected: 43, got: 37“ werden in Zehn-Minuten-Intervallen zusammengefasst.
+- Im Bauhelfer rechts eine Leerzeile vor dem ersten Absatz und keine zusätzlichen Bedienhinweise oder Abklingzeiten. Die ausführliche Item-Lore bleibt erhalten.
+- Die Luft-Auswahl der Kreativ-Axt bleibt bei leerem Materialvorrat verfügbar. Ressourcenpaket 1.14 bleibt unverändert.
+
 ## 1.0.45
 
 - Das SMP-Ressourcenpaket 1.14 wird bei leerer oder veralteter Plugin-Konfiguration direkt von GitHub angeboten. Bei einem fehlgeschlagenen eigenen Download gibt es einen Ersatzversuch.

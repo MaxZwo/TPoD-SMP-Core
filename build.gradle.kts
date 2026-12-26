@@ -15,6 +15,7 @@ repositories {
 dependencies {
     paperweight.paperDevBundle("26.3.build.+")
     compileOnly(files(base))
+    compileOnly("org.apache.logging.log4j:log4j-core:2.25.3")
     compileOnly("com.sk89q.worldguard:worldguard-bukkit:7.0.14@jar")
     compileOnly("com.sk89q.worldguard:worldguard-core:7.0.14@jar")
     compileOnly("com.sk89q.worldedit:worldedit-core:7.3.9@jar")
