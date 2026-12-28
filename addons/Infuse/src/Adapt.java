@@ -22,6 +22,22 @@ public class Adapt implements Opcodes {
     static byte[] adapt(byte[] bytes) {
         ClassNode c=new ClassNode();new ClassReader(bytes).accept(c,0);
         for(MethodNode m:c.methods) {
+            if(c.name.equals("dev/duckiee2/Infuse") && m.name.equals("onEnable")){
+                for(var ins:m.instructions.toArray())if(ins instanceof LdcInsnNode str && "controls".equals(str.cst)){
+                    var first=ins.getPrevious();
+                    while(first.getOpcode()<0)first=first.getPrevious();
+                    var end=ins.getNext();
+                    while(!(end instanceof MethodInsnNode call && call.owner.equals("org/bukkit/command/PluginCommand") && call.name.startsWith("set")))end=end.getNext();
+                    var after=end.getNext();
+                    for(var current=first;current!=after;){var next=current.getNext();if(current.getOpcode()>=0)m.instructions.remove(current);current=next;}
+                }
+            }
+            if(c.name.endsWith("/ControlsManager") && (m.name.equals("getControls")||m.name.equals("isCommandControls"))){
+                var enabled=new InsnList();
+                if(m.name.equals("getControls")){enabled.add(new LdcInsnNode("offhand"));enabled.add(new InsnNode(ARETURN));}
+                else {enabled.add(new InsnNode(ICONST_1));enabled.add(new InsnNode(IRETURN));}
+                m.instructions.insert(enabled);
+            }
             for(var ins:m.instructions.toArray()) {
                 if(ins instanceof LdcInsnNode literal && "infuse".equals(literal.cst) && c.name.endsWith("/InfuseCommand"))literal.cst="infuseadmin";
                 if(ins instanceof LdcInsnNode text && text.cst instanceof String value && value.contains("/infuse "))text.cst=value.replace("/infuse ","/infuseadmin ");
@@ -87,6 +103,7 @@ public class Adapt implements Opcodes {
         }
     }
 }
+
 
 
 

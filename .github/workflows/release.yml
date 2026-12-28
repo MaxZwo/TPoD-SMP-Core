@@ -75,6 +75,7 @@ jobs:
           test -s "$jar"
           [[ "$(sha1sum "$pack" | cut -d' ' -f1)" == "$hash" ]]
           printf '%s\n\n%s · SHA1 `%s`\n' "$notes" "$(basename "$pack")" "$hash" > notes.md
-          gh release create "$tag" "$jar" "$pack" addons/Infuse/TPoD-Infuse.jar resourcepack/Infuse-1.1.zip --target "$target" --latest --title "TPoD-SMP-Core $tag" --notes-file notes.md
+          gh release create "$tag" "$jar" "$pack" addons/Infuse/TPoD-Infuse.jar resourcepack/Infuse-1.2.zip --target "$target" --latest --title "TPoD-SMP-Core $tag" --notes-file notes.md
+
 
 

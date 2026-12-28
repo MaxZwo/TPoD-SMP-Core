@@ -51,6 +51,7 @@ public final class SmpCore extends TPoDPluginV254 implements Listener {
  Object header=api.getMethod("getHeaderFooterManager").invoke(instance);if(header!=null){var f=Class.forName("me.neznamy.tab.api.tablist.HeaderFooterManager",true,t.getClass().getClassLoader());f.getMethod("setHeaderAndFooter",tabPlayer,String.class,String.class).invoke(header,player,Style.color(Presentation105.header(this,p)),Style.color(Presentation105.footer(this,p)));}
 
  return true;}catch(Exception|LinkageError e){return false;}}
+ static String survivalLabel(){return Bukkit.getPluginManager().isPluginEnabled("TPoD-Infuse")?"Infuse":"Survival";}
  @Override public boolean onCommand(CommandSender s,Command cmd,String label,String[] a){String n=cmd.getName().toLowerCase(Locale.ROOT);if(ranks==null)return true;if(n.equals("playsit")||!ranks.commandAllowed(s,n)||Set.of("adminweltreset","adminkits").contains(n)&&!ranks.admin(s))return no(s);try{
  if(n.equals("invsee")&&s instanceof Player owner&&ranks.rank(owner)==Ranks.INHABER&&a.length==1)return OwnerInventory43.open(this,owner,a[0]);
  if(SmpWorldTools35.SETTINGS.contains(n)&&s instanceof Player p&&SmpWorldTools35.build(p))return worldTools35.worldSetting(s,n,a);
@@ -144,6 +145,7 @@ public final class SmpCore extends TPoDPluginV254 implements Listener {
  default->{packLoaded.remove(e.getPlayer().getUniqueId());getLogger().warning("SMP-Ressourcenpaket "+PackVersion.VERSION+": "+e.getPlayer().getName()+" – "+e.getStatus()+" (direkte ZIP-URL und SHA1 prüfen)");}}
  if(presentation35!=null)presentation35.update(e.getPlayer());else ranks.refresh(e.getPlayer());}
 }
+
 
 
 

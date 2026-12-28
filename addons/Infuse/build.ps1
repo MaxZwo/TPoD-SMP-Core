@@ -27,19 +27,21 @@ foreach($effect in 'ender','feather','frost','haste','heart','invis','regen','st
     [IO.File]::WriteAllText("$PWD/$assets/items/$effect.json",('{"model":{"type":"minecraft:model","model":"infuse:item/'+$effect+'"}}'))
     [IO.File]::WriteAllText("$PWD/$assets/models/item/$effect.json",('{"parent":"minecraft:item/generated","textures":{"layer0":"infuse:item/'+$effect+'"}}'))
 }
+Expand-Archive -LiteralPath recipe-icons.zip -DestinationPath "$assets/textures/gui/sprites/recipe" -Force
 & "$jdk/jar" uf ../Infuse-Pack.zip -C build pack.mcmeta -C build/pack-assets assets
 if($LASTEXITCODE){throw 'Pack'}
 $hash=(Get-FileHash ../Infuse-Pack.zip -Algorithm SHA1).Hash.ToLowerInvariant()
-$url='https://raw.githubusercontent.com/MaxZwo/TPoD-SMP-Core/v1.0.50/resourcepack/Infuse-1.1.zip'
+$url='https://raw.githubusercontent.com/MaxZwo/TPoD-SMP-Core/v1.0.51/resourcepack/Infuse-1.2.zip'
 [IO.File]::WriteAllText("$PWD/build/Pack.java","package integration; final class Pack {static final String URL=`"$url`", SHA1=`"$hash`";}")
 @('-cp',('"'+$cp.Replace('\','/')+'"'),'-proc:none','--release','21','-d','build/plugin','src/Scope.java','src/NpcLabel.java','src/RecipeBook.java','build/Pack.java') | Set-Content -Encoding ascii build/pluginargs
 & "$jdk/javac" '@build/pluginargs'
 if($LASTEXITCODE){throw 'Integration'}
-$yml=(Get-Content build/plugin/plugin.yml -Raw).Replace("version: '1.3.2'","version: '1.3.2-tpod.2'").Replace('name: Infuse','name: TPoD-Infuse').Replace('  infuse:',"  infuse:`n  infuseadmin:").Replace("  recipes:","  recipes:`n    description: Infuse-Rezeptbuch`n  recepi:`n    description: Infuse-Rezeptbuch").Replace('authors:',"depend: [TPoD-SMP-Core]`nauthors:")
+$yml=(Get-Content build/plugin/plugin.yml -Raw).Replace("version: '1.3.2'","version: '1.3.2-tpod.3'").Replace('name: Infuse','name: TPoD-Infuse').Replace('  infuse:',"  infuse:`n  infuseadmin:").Replace("  recipes:","  recipes:`n    description: Infuse-Rezeptbuch`n  recipe:`n    description: Infuse-Rezeptbuch").Replace('  controls:','').Replace('authors:',"depend: [TPoD-SMP-Core]`nauthors:")
 [IO.File]::WriteAllText((Resolve-Path build/plugin/plugin.yml),$yml)
 Add-Content build/plugin/config.yml "`ntpod-pack-url: ''`ntpod-pack-sha1: '$hash'"
 & "$jdk/jar" cf ../TPoD-Infuse.jar -C build/plugin .
 if($LASTEXITCODE){throw 'JAR'}
+
 
 
 

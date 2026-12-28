@@ -19,6 +19,7 @@ import io.papermc.paper.registry.data.dialog.body.DialogBody;
 import io.papermc.paper.registry.data.dialog.type.DialogType;
 
 public final class RecipeBook implements Listener, CommandExecutor {
+    static final Set<String> ICONS=Set.of("amethyst_shard","beacon","bell","blue_ice","cake","conduit","creeper_head","crying_obsidian","diamond_block","dragon_breath","dragon_egg","dragon_head","dune_armor_trim_smithing_template","elytra","emerald_block","enchanted_golden_apple","end_crystal","ender_eye","feather","fire_charge","goat_horn","gold_block","golden_apple","heart_of_the_sea","honey_bottle","lightning_rod","lodestone","magma_cream","nether_wart","netherite_pickaxe","netherite_sword","powder_snow_bucket","prismarine_shard","rabbit_foot","recovery_compass","sculk_shrieker","sea_lantern","silence_armor_trim_smithing_template","sugar","suspicious_stew","tide_armor_trim_smithing_template","totem_of_undying","trident","vex_armor_trim_smithing_template","wither_skeleton_skull");
     static Path mark(String key) {
         return Scope.plugin.getDataFolder().toPath().resolve("crafted").resolve(NamespacedKey.minecraft(key).getKey()+".lock");
     }
@@ -59,6 +60,11 @@ public final class RecipeBook implements Listener, CommandExecutor {
     @EventHandler(ignoreCancelled=true) public void auto(org.bukkit.event.block.CrafterCraftEvent e) {
         if(key(e.getRecipe())!=null)e.setCancelled(true);
     }
+    @EventHandler(priority=EventPriority.HIGH,ignoreCancelled=true)
+    public void shortcut(org.bukkit.event.player.PlayerCommandPreprocessEvent e) {
+        if(e.getMessage().equalsIgnoreCase("/recipe") && Scope.active(e.getPlayer()))
+            e.setMessage("/tpod-infuse:recipe");
+    }
     public boolean onCommand(CommandSender sender,Command command,String label,String[] args) {
         if(!(sender instanceof Player p) || !Scope.command(p))return true;
         var recipes=YamlConfiguration.loadConfiguration(new java.io.File(Scope.plugin.getDataFolder(),"recipes.yml")).getConfigurationSection("recipes");
@@ -71,11 +77,20 @@ public final class RecipeBook implements Listener, CommandExecutor {
             Component grid=Component.text(id.substring(0,1).toUpperCase(Locale.ROOT)+id.substring(1))
                 .append(Component.text(Files.exists(mark(id))?" · bereits hergestellt":" · einmal herstellbar"))
                 .append(Component.text("\nWerkbank"));
-            for(String row:node.getStringList("shape"))
-                grid=grid.append(Component.text("\n│ "+String.join(" │ ",row.split(""))+" │"));
-            for(String symbol:node.getConfigurationSection("ingredients").getKeys(false)){
-                Material mat=Material.matchMaterial(node.getString("ingredients."+symbol,""));
-                if(mat!=null)grid=grid.append(Component.text("\n"+symbol+"  ")).append(Component.translatable(mat.translationKey()));
+            for(String row:node.getStringList("shape")){
+                grid=grid.append(Component.newline());
+                for(char slot:row.toCharArray()){
+                    Material mat=Material.matchMaterial(node.getString("ingredients."+slot,""));
+                    if(mat==null){grid=grid.append(Component.text("    "));continue;}
+                    Component name=Component.translatable(mat.translationKey());
+                    String sprite=mat.getKey().getKey();
+                    Component cell=Scope.hasPack(p) && ICONS.contains(sprite)
+                        ? Component.object(net.kyori.adventure.text.object.ObjectContents.sprite(
+                            net.kyori.adventure.key.Key.key("minecraft:gui"),
+                            net.kyori.adventure.key.Key.key("infuse:recipe/"+sprite))).hoverEvent(new ItemStack(mat))
+                        : name;
+                    grid=grid.append(Component.text("  ")).append(cell);
+                }
             }
             if(!Scope.hasPack(p)) result.editMeta(meta->meta.setItemModel(null));
             body.add(DialogBody.item(result,DialogBody.plainMessage(grid,260),true,true,48,48));
@@ -85,3 +100,4 @@ public final class RecipeBook implements Listener, CommandExecutor {
         return true;
     }
 }
+

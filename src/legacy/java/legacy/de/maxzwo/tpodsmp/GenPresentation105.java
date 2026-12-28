@@ -290,7 +290,7 @@ public final class GenPresentation105 implements Opcodes {
   methodVisitor.visitMethodInsn(INVOKEVIRTUAL, "java/lang/String", "equalsIgnoreCase", "(Ljava/lang/String;)Z", false);
   label4 = new Label();
   methodVisitor.visitJumpInsn(IFEQ, label4);
-  methodVisitor.visitLdcInsn("Survival");
+  methodVisitor.visitMethodInsn(INVOKESTATIC, "de/maxzwo/tpodsmp/SmpCore", "survivalLabel", "()Ljava/lang/String;", false);
   methodVisitor.visitInsn(ARETURN);
   methodVisitor.visitLabel(label4);
   methodVisitor.visitLineNumber(26, label4);
@@ -941,3 +941,4 @@ public final class GenPresentation105 implements Opcodes {
   classWriter.visitEnd();
  }
 }
+

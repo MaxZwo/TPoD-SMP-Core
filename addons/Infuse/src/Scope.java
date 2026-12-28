@@ -59,7 +59,7 @@ public final class Scope implements Listener {
         return active(p) && p.getWorld().equals(start.getWorld());
     }
     @EventHandler public void commands(PlayerCommandSendEvent e) {
-        Set<String> local=Set.of("lspark","rspark","ldrain","rdrain","trust","untrust","recipes","recepi","controls","infuseadmin");
+        Set<String> local=Set.of("lspark","rspark","ldrain","rdrain","trust","untrust","recipes","recipe","infuseadmin");
         e.getCommands().removeIf(label -> {
             String name=label.substring(label.lastIndexOf(':')+1);
             if(name.equals("survival") || name.equals("survivalsmp"))return true;
@@ -143,7 +143,7 @@ public final class Scope implements Listener {
         var book=new RecipeBook();
         Bukkit.getPluginManager().registerEvents(book,owner);
         owner.getCommand("recipes").setExecutor(book);
-        owner.getCommand("recepi").setExecutor(book);
+        owner.getCommand("recipe").setExecutor(book);
         owner.getCommand("infuse").setExecutor((s,c,l,a)->{
             if(s instanceof Player p) p.performCommand("tpod-smp-core:survival");
             return true;
@@ -156,6 +156,7 @@ public final class Scope implements Listener {
         NpcLabel.restore();
     }
 }
+
 
 
 
