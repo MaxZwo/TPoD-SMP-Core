@@ -1,5 +1,5 @@
 name: TPoD-SMP-Core
-version: 1.0.52
+version: 1.0.53
 main: de.maxzwo.tpodsmp.SmpCore
 api-version: '26.3'
 author: maxzwo
@@ -235,6 +235,7 @@ permissions:
     default: false
   tpodsmp.visualizer:
     default: false
+
 
 
 

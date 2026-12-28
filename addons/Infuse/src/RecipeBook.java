@@ -123,11 +123,10 @@ public final class RecipeBook implements Listener, CommandExecutor {
             var color=itemMeta instanceof org.bukkit.inventory.meta.PotionMeta potion && potion.getColor()!=null
                 ? net.kyori.adventure.text.format.TextColor.color(potion.getColor().asRGB())
                 : net.kyori.adventure.text.format.NamedTextColor.WHITE;
-            Component status=Component.text("herstellbar",crafted?net.kyori.adventure.text.format.NamedTextColor.RED:net.kyori.adventure.text.format.NamedTextColor.GREEN)
+            Component status=Component.text("Herstellbar",crafted?net.kyori.adventure.text.format.NamedTextColor.RED:net.kyori.adventure.text.format.NamedTextColor.GREEN)
                 .decoration(net.kyori.adventure.text.format.TextDecoration.STRIKETHROUGH,crafted);
-            Component grid=Component.text(id.substring(0,1).toUpperCase(Locale.ROOT)+id.substring(1),color)
-                .append(Component.text(" · ",net.kyori.adventure.text.format.NamedTextColor.GRAY)).append(status)
-                .append(Component.text("\nWerkbank",net.kyori.adventure.text.format.NamedTextColor.WHITE));
+            Component grid=Component.empty().append(Component.text(id.substring(0,1).toUpperCase(Locale.ROOT)+id.substring(1),color))
+                .append(Component.text(" · ",net.kyori.adventure.text.format.NamedTextColor.GRAY)).append(status);
             for(String row:node.getStringList("shape")){
                 grid=grid.append(Component.newline());
                 for(char slot:row.toCharArray()){
@@ -151,5 +150,6 @@ public final class RecipeBook implements Listener, CommandExecutor {
         return true;
     }
 }
+
 
 

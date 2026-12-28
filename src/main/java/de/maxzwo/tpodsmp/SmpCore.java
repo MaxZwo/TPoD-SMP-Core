@@ -102,7 +102,7 @@ public final class SmpCore extends TPoDPluginV254 implements Listener {
  static final UUID PACK_ID=UUID.nameUUIDFromBytes(("TPoD-SMP:"+PackVersion.SHA1).getBytes(java.nio.charset.StandardCharsets.UTF_8));
  final Set<UUID> packRequests=ConcurrentHashMap.newKeySet(),packLoaded=ConcurrentHashMap.newKeySet();
  boolean javaPack(Player p){return !bedrock(p.getUniqueId())&&(packLoaded.contains(p.getUniqueId())||getConfig().getBoolean("resource-pack.assume-installed",false));}
- static final String PACK_URL="https://raw.githubusercontent.com/MaxZwo/TPoD-SMP-Core/40f994e8f626973d27652924cb38ae7c1efab8c5/resourcepack/TPoD-SMP-Ressourcenpaket-1.14.zip";
+ static final String PACK_URL="https://raw.githubusercontent.com/MaxZwo/TPoD-SMP-Core/v1.0.53/resourcepack/TPoD-SMP-Ressourcenpaket-1.15.zip";
  final Set<UUID> packFallback=ConcurrentHashMap.newKeySet();
  void sendPack(Player p){
   if(!p.isOnline()||bedrock(p.getUniqueId()))return;
@@ -146,6 +146,7 @@ public final class SmpCore extends TPoDPluginV254 implements Listener {
  default->{packLoaded.remove(e.getPlayer().getUniqueId());getLogger().warning("SMP-Ressourcenpaket "+PackVersion.VERSION+": "+e.getPlayer().getName()+" – "+e.getStatus()+" (direkte ZIP-URL und SHA1 prüfen)");}}
  if(presentation35!=null)presentation35.update(e.getPlayer());else ranks.refresh(e.getPlayer());}
 }
+
 
 
 

@@ -178,8 +178,8 @@ build-world:
 tab:
   native: true
 resource-pack:
-  url: "https://raw.githubusercontent.com/MaxZwo/TPoD-SMP-Core/40f994e8f626973d27652924cb38ae7c1efab8c5/resourcepack/TPoD-SMP-Ressourcenpaket-1.14.zip"
-  sha1: "30643de23ecfd104726120e6767db0bb32d88bcd"
+  url: "https://raw.githubusercontent.com/MaxZwo/TPoD-SMP-Core/v1.0.53/resourcepack/TPoD-SMP-Ressourcenpaket-1.15.zip"
+  sha1: "e9f5b02a5946a5f6bcda5ef70b355f35bcfb40ca"
   required: false
 
 bedrock:
@@ -190,3 +190,4 @@ vanish:
 
 npcs:
   fancy-presentation: true
+

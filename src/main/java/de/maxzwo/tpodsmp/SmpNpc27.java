@@ -92,6 +92,18 @@ final class SmpNpc27 {
                     case "bau-server","bauwelt","bauhelfer"->"bauwelt";
                     default->null;
                 };
+                String world=n.getString("location.world","");
+                boolean lobby=world.equalsIgnoreCase(core.getConfig().getString("worlds.lobby","Lobby"));
+                boolean builder=BuildToolNpc120.ID.equals(key)||name.replace("-","").replace(" ","").matches("bauwelt|bauserver|bauhelfer");
+                if(builder && !cfg.getBoolean("npc-builder53."+key)){
+                    n.set("skin.variant","CLASSIC");n.set(SKIN_KEY,"tpod:entity/player/bauwelt");
+                    n.set("skin.mirrorSkin",false);n.set("mirrorSkin",null);
+                    if(lobby){
+                        var axe=BuildToolNpc120.TOOLS.stream().filter(t->t.id().equals("creative_axe")).findFirst().orElseThrow();
+                        n.set("equipment.MAINHAND",BuildTools121.original(axe));
+                    }
+                    cfg.set("npc-builder53."+key,true);changed=true;
+                }
                 if(body==null||cfg.getBoolean("npc-polish33."+key))continue;
                 n.set("skin.variant",body.equals("pvp")?"SLIM":"CLASSIC");n.set(SKIN_KEY,"tpod:entity/player/"+body);
                 n.set("skin.mirrorSkin",body.equals("survival"));n.set("mirrorSkin",null);
@@ -103,3 +115,4 @@ final class SmpNpc27 {
         }catch(Exception e){core.getLogger().log(java.util.logging.Level.WARNING,"SMP NPC-Skins konnten nicht aktualisiert werden.",e);}
     }
 }
+

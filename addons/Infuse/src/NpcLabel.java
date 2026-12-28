@@ -29,9 +29,22 @@ final class NpcLabel {
                         state.set(key+".original",node.getString("displayName"));
                         Scope.plugin.saveConfig();
                     }
+                    if(!state.contains(key+".handSaved")){
+                        state.set(key+".handSaved",true);
+                        state.set(key+".hand",node.get("equipment.MAINHAND"));
+                        Scope.plugin.saveConfig();
+                    }
+                    var stone=dev.duckiee2.Managers.Effects.createEnder();
+                    stone.editMeta(meta->meta.setItemModel(new org.bukkit.NamespacedKey("tpod","infuse_npc_ender")));
+                    node.set("equipment.MAINHAND",stone);
                     node.set("displayName","&d&lInfuse"); changed=true;
-                } else if(!enable && state.contains(key) && "&d&lInfuse".equals(node.getString("displayName"))) {
-                    node.set("displayName",state.getString(key+".original")); changed=true;
+                } else if(!enable && state.contains(key)) {
+                    var held=node.getItemStack("equipment.MAINHAND");
+                    if(state.getBoolean(key+".handSaved") && held!=null && held.hasItemMeta()
+                        && new org.bukkit.NamespacedKey("tpod","infuse_npc_ender").equals(held.getItemMeta().getItemModel()))
+                        node.set("equipment.MAINHAND",state.get(key+".hand"));
+                    if("&d&lInfuse".equals(node.getString("displayName")))node.set("displayName",state.getString(key+".original"));
+                    changed=true;
                 }
             }
             if(changed)save.invoke(null,cfg);
@@ -39,3 +52,4 @@ final class NpcLabel {
         }catch(Exception e){Scope.plugin.getLogger().log(java.util.logging.Level.WARNING,"Infuse-NPC konnte nicht aktualisiert werden",e);}
     }
 }
+

@@ -32,6 +32,11 @@ public class Adapt implements Opcodes {
                     for(var current=first;current!=after;){var next=current.getNext();if(current.getOpcode()>=0)m.instructions.remove(current);current=next;}
                 }
             }
+            if(c.name.equals("dev/duckiee2/Infuse") && m.name.equals("onEnable")){
+                var reset=argument(0);
+                reset.add(call("resetEquippedOnce","(Ldev/duckiee2/Infuse;)V"));
+                m.instructions.insert(reset);
+            }
             if(c.name.endsWith("/ControlsManager") && (m.name.equals("getControls")||m.name.equals("isCommandControls"))){
                 var enabled=new InsnList();
                 if(m.name.equals("getControls")){enabled.add(new LdcInsnNode("offhand"));enabled.add(new InsnNode(ARETURN));}
@@ -107,6 +112,7 @@ public class Adapt implements Opcodes {
         }
     }
 }
+
 
 
 

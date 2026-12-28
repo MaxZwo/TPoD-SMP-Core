@@ -23,11 +23,12 @@ $url='https://raw.githubusercontent.com/MaxZwo/TPoD-SMP-Core/v1.0.51/resourcepac
 @('-cp',('"'+$cp.Replace('\','/')+'"'),'-proc:none','--release','21','-d','build/plugin','src/Scope.java','src/NpcLabel.java','src/RecipeBook.java','build/Pack.java') | Set-Content -Encoding ascii build/pluginargs
 & "$jdk/javac" '@build/pluginargs'
 if($LASTEXITCODE){throw 'Integration'}
-$yml=(Get-Content build/plugin/plugin.yml -Raw).Replace("version: '1.3.2'","version: '1.3.2-tpod.4'").Replace('name: Infuse','name: TPoD-Infuse').Replace('  infuse:',"  infuse:`n  infuseadmin:").Replace("  recipes:","  recipes:`n    description: Infuse-Rezeptbuch`n  recipe:`n    description: Infuse-Rezeptbuch").Replace('  controls:','').Replace('authors:',"depend: [TPoD-SMP-Core]`nauthors:")
+$yml=(Get-Content build/plugin/plugin.yml -Raw).Replace("version: '1.3.2'","version: '1.3.2-tpod.5'").Replace('name: Infuse','name: TPoD-Infuse').Replace('  infuse:',"  infuse:`n  infuseadmin:").Replace("  recipes:","  recipes:`n    description: Infuse-Rezeptbuch`n  recipe:`n    description: Infuse-Rezeptbuch").Replace('  controls:','').Replace('authors:',"depend: [TPoD-SMP-Core]`nauthors:")
 [IO.File]::WriteAllText((Resolve-Path build/plugin/plugin.yml),$yml)
 Add-Content build/plugin/config.yml "`ntpod-pack-url: ''`ntpod-pack-sha1: '$hash'"
 & "$jdk/jar" cf ../TPoD-Infuse.jar -C build/plugin .
 if($LASTEXITCODE){throw 'JAR'}
+
 
 
 

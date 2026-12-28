@@ -125,6 +125,31 @@ public final class Scope implements Listener {
     @EventHandler public void craft(CrafterCraftEvent e) {
         if(!event(e) && Effects.isEffect(e.getResult())) e.setCancelled(true);
     }
+    public static void resetEquippedOnce(Infuse owner){
+        var dir=owner.getDataFolder().toPath();
+        var file=dir.resolve("player_effects.yml");
+        String marker="_tpod_migrations.clear-equipped-1-0-53";
+        try{
+            java.nio.file.Files.createDirectories(dir);
+            var data=new org.bukkit.configuration.file.YamlConfiguration();
+            if(java.nio.file.Files.exists(file))data.load(file.toFile());
+            if(data.getBoolean(marker))return;
+            int cleared=0;
+            for(String key:List.copyOf(data.getKeys(false))){
+                try{UUID.fromString(key);}catch(IllegalArgumentException ex){continue;}
+                for(String slot:List.of(".Primary",".Support"))if(data.contains(key+slot)){
+                    data.set(key+slot,null);cleared++;
+                }
+            }
+            data.set(marker,true);
+            var staged=java.nio.file.Files.createTempFile(dir,"equipped-reset-",".yml");
+            try{
+                data.save(staged.toFile());
+                java.nio.file.Files.move(staged,file,java.nio.file.StandardCopyOption.ATOMIC_MOVE,java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }finally{java.nio.file.Files.deleteIfExists(staged);}
+            owner.getLogger().info("Einmaliger Infuse-Reset: "+cleared+" ausgerüstete Effekte entfernt.");
+        }catch(Exception ex){throw new IllegalStateException("Einmaliger Effekt-Reset fehlgeschlagen",ex);}
+    }
     public static void start(Infuse owner) {
         plugin=owner;
         core=Bukkit.getPluginManager().getPlugin("TPoD-SMP-Core");
@@ -145,6 +170,7 @@ public final class Scope implements Listener {
         NpcLabel.restore();
     }
 }
+
 
 
 

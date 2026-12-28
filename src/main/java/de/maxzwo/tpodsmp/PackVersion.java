@@ -1,1 +1,1 @@
-package de.maxzwo.tpodsmp; final class PackVersion { static final String VERSION="1.14", SHA1="30643de23ecfd104726120e6767db0bb32d88bcd"; }
+package de.maxzwo.tpodsmp; final class PackVersion { static final String VERSION="1.15", SHA1="e9f5b02a5946a5f6bcda5ef70b355f35bcfb40ca"; }
