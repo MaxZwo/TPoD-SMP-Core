@@ -21,6 +21,12 @@ public class Adapt implements Opcodes {
     static InsnList argument(int index){var i=new InsnList();i.add(new VarInsnNode(ALOAD,index));return i;}
     static byte[] adapt(byte[] bytes) {
         ClassNode c=new ClassNode();new ClassReader(bytes).accept(c,0);
+        // RecipeBook handles world access and uniqueness for both crafting paths.
+        if(c.name.equals("dev/duckiee2/Managers/InfuseRecipeManager")){
+            boolean removed=c.methods.removeIf(method->method.name.equals("onPrepareCraft")
+                && method.desc.equals("(Lorg/bukkit/event/inventory/PrepareItemCraftEvent;)V"));
+            if(!removed)throw new IllegalStateException("Expected brewing-only restriction missing");
+        }
         for(MethodNode m:c.methods) {
             if(c.name.equals("dev/duckiee2/Infuse") && m.name.equals("onEnable")){
                 for(var ins:m.instructions.toArray())if(ins instanceof LdcInsnNode str && "controls".equals(str.cst)){
@@ -112,6 +118,7 @@ public class Adapt implements Opcodes {
         }
     }
 }
+
 
 
 

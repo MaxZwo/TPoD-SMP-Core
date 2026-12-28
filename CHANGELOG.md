@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.0.54
+
+- Infuse-Steine lassen sich auch bei aktiviertem Braustand an der Werkbank herstellen. Das einmalige Herstellungslimit gilt für beide Wege zusammen.
+
 ## 1.0.53
 
 - Builder-Storm-Skin für die Bauwelt-NPCs, Kreative Axt in der Lobby und Enderstein beim Infuse-NPC.
@@ -76,6 +80,7 @@
 GitHub Actions kompiliert auf main mit JDK 26 für Java 25 und Paper 26.3. Für neue Releases die Version in plugin.yml erhöhen und oben einen Abschnitt mit der neuen Versionsnummer ergänzen. PackVersion.java muss zur ZIP in resourcepack passen. Vorhandene Releases bleiben unverändert.
 
 Für das erste Release werden die bereits kompilierten Originaldateien aus Commit 80cb8f3 unabhängig vom Neubau verwendet. Ab der nächsten Version ist ein erfolgreicher Build erforderlich.
+
 
 
 
