@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.0.52
+
+- Infuse in Helllila im TAB, Rezeptnamen in Steinfarbe und farbiger Herstellungsstatus. Geht ein Todesdrop verloren, wird das zugehörige Rezept wieder frei. Neue Spieler starten ohne Effekt.
+
 ## 1.0.51
 
 - Infuse im TAB, /recipe mit Item-Symbolen im Werkbankraster, direkte Tastensteuerung ohne /controls.
@@ -67,6 +71,7 @@
 GitHub Actions kompiliert auf main mit JDK 26 für Java 25 und Paper 26.3. Für neue Releases die Version in plugin.yml erhöhen und oben einen Abschnitt mit der neuen Versionsnummer ergänzen. PackVersion.java muss zur ZIP in resourcepack passen. Vorhandene Releases bleiben unverändert.
 
 Für das erste Release werden die bereits kompilierten Originaldateien aus Commit 80cb8f3 unabhängig vom Neubau verwendet. Ab der nächsten Version ist ein erfolgreicher Build erforderlich.
+
 
 
 

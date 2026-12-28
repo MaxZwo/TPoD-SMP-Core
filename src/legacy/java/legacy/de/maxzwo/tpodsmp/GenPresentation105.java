@@ -454,7 +454,7 @@ public final class GenPresentation105 implements Opcodes {
   methodVisitor.visitMethodInsn(INVOKESTATIC, "de/maxzwo/tpodsmp/Presentation105", "worldName", "(Lde/maxzwo/tpodsmp/SmpCore;Ljava/lang/String;)Ljava/lang/String;", false);
   methodVisitor.visitVarInsn(ASTORE, 3);
   methodVisitor.visitVarInsn(ALOAD, 3);
-  methodVisitor.visitMethodInsn(INVOKESTATIC, "de/maxzwo/tpodsmp/Presentation105", "worldColor", "(Ljava/lang/String;)Ljava/lang/String;", false);
+  methodVisitor.visitMethodInsn(INVOKESTATIC, "de/maxzwo/tpodsmp/SmpCore", "tabWorldColor", "(Ljava/lang/String;)Ljava/lang/String;", false);
   methodVisitor.visitVarInsn(ASTORE, 4);
   label2 = new Label();
   methodVisitor.visitLabel(label2);
@@ -941,4 +941,5 @@ public final class GenPresentation105 implements Opcodes {
   classWriter.visitEnd();
  }
 }
+
 

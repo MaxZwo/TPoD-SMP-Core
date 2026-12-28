@@ -27,7 +27,7 @@ public final class RecipeBook implements Listener, CommandExecutor {
         try {
             Path file=mark(key);
             Files.createDirectories(file.getParent());
-            Files.createFile(file);
+            Files.writeString(file,UUID.randomUUID().toString(),StandardOpenOption.CREATE_NEW);
             return true;
         } catch(FileAlreadyExistsException ex) {
             player.sendMessage("Dieser Infuse-Effekt wurde bereits hergestellt.");
@@ -36,6 +36,50 @@ public final class RecipeBook implements Listener, CommandExecutor {
             player.sendMessage("Herstellung momentan nicht möglich.");
         }
         return false;
+    }
+    private static NamespacedKey deathKey(){return new NamespacedKey(Scope.plugin,"death-craft");}
+    private static final org.bukkit.persistence.PersistentDataType<String,String> STRING=org.bukkit.persistence.PersistentDataType.STRING;
+
+    private static String effect(ItemStack stack){
+        if(stack==null || !stack.hasItemMeta())return null;
+        var model=stack.getItemMeta().getItemModel();
+        return model!=null && model.getNamespace().equals("infuse") && Effects.isEffect(stack)?model.getKey():null;
+    }
+    private static String generation(String id)throws java.io.IOException{
+        Path file=mark(id);
+        if(!Files.exists(file))return null;
+        String token=Files.readString(file);
+        return token.isEmpty()?"legacy":token;
+    }
+    static void recordDeathDrop(ItemStack stack){
+        String id=effect(stack);
+        if(id==null)return;
+        try{
+            String token=generation(id);
+            if(token!=null)stack.editMeta(m->m.getPersistentDataContainer().set(deathKey(),STRING,token));
+        }catch(java.io.IOException ex){Scope.plugin.getLogger().log(java.util.logging.Level.WARNING,"Todesdrop erfassen",ex);}
+    }
+    public static org.bukkit.entity.Item drop(World world,Location at,ItemStack stack){
+        recordDeathDrop(stack);
+        return world.dropItemNaturally(at,stack);
+    }
+    @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)
+    public void death(org.bukkit.event.entity.PlayerDeathEvent e){
+        if(Scope.world(e.getEntity().getWorld())&&!e.getKeepInventory())e.getDrops().forEach(RecipeBook::recordDeathDrop);
+    }
+    @EventHandler public void lost(org.bukkit.event.entity.EntityRemoveEvent e){
+        if(!(e.getEntity() instanceof org.bukkit.entity.Item item))return;
+        switch(e.getCause()){
+            case DEATH,DESPAWN,EXPLODE,OUT_OF_WORLD,DISCARD -> {}
+            default -> {return;}
+        }
+        var stack=item.getItemStack();
+        String id=effect(stack);
+        if(id==null)return;
+        String token=stack.getItemMeta().getPersistentDataContainer().get(deathKey(),STRING);
+        try{
+            if(token!=null && token.equals(generation(id)))Files.deleteIfExists(mark(id));
+        }catch(java.io.IOException ex){Scope.plugin.getLogger().log(java.util.logging.Level.SEVERE,"Rezeptfreigabe für "+id,ex);}
     }
     public static boolean brew(boolean matches,Player p,String key) {
         if(!matches)return false;
@@ -74,9 +118,16 @@ public final class RecipeBook implements Listener, CommandExecutor {
             var node=recipes.getConfigurationSection(id);
             ItemStack result=Effects.createByKey(id);
             if(result==null || node==null || node.getConfigurationSection("ingredients")==null)continue;
-            Component grid=Component.text(id.substring(0,1).toUpperCase(Locale.ROOT)+id.substring(1))
-                .append(Component.text(Files.exists(mark(id))?" · bereits hergestellt":" · einmal herstellbar"))
-                .append(Component.text("\nWerkbank"));
+            boolean crafted=Files.exists(mark(id));
+            var itemMeta=result.getItemMeta();
+            var color=itemMeta instanceof org.bukkit.inventory.meta.PotionMeta potion && potion.getColor()!=null
+                ? net.kyori.adventure.text.format.TextColor.color(potion.getColor().asRGB())
+                : net.kyori.adventure.text.format.NamedTextColor.WHITE;
+            Component status=Component.text("herstellbar",crafted?net.kyori.adventure.text.format.NamedTextColor.RED:net.kyori.adventure.text.format.NamedTextColor.GREEN)
+                .decoration(net.kyori.adventure.text.format.TextDecoration.STRIKETHROUGH,crafted);
+            Component grid=Component.text(id.substring(0,1).toUpperCase(Locale.ROOT)+id.substring(1),color)
+                .append(Component.text(" · ",net.kyori.adventure.text.format.NamedTextColor.GRAY)).append(status)
+                .append(Component.text("\nWerkbank",net.kyori.adventure.text.format.NamedTextColor.WHITE));
             for(String row:node.getStringList("shape")){
                 grid=grid.append(Component.newline());
                 for(char slot:row.toCharArray()){
@@ -100,4 +151,5 @@ public final class RecipeBook implements Listener, CommandExecutor {
         return true;
     }
 }
+
 

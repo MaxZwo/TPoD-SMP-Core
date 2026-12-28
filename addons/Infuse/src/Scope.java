@@ -1,7 +1,6 @@
 package integration;
 
 import dev.duckiee2.Infuse;
-import dev.duckiee2.Managers.ControlsManager;
 import dev.duckiee2.Managers.Effects;
 import java.util.*;
 import org.bukkit.*;
@@ -22,7 +21,6 @@ public final class Scope implements Listener {
     static final UUID pack = UUID.fromString("6e12efc1-08a4-4cce-b9e6-927f954b3893");
     static final Map<UUID,Map<Attribute,Double>> bases = new HashMap<>();
     static final Map<UUID,Map<PotionEffectType,PotionEffect>> applied = new HashMap<>();
-    static final List<String> starters = List.of("speed","ocean","emerald","fire");
 
     public static void model(org.bukkit.inventory.meta.ItemMeta meta,String key) {
         meta.setItemModel(new NamespacedKey("infuse",key));
@@ -110,15 +108,6 @@ public final class Scope implements Listener {
     }
     static void enter(Player p) {
         if (!active(p)) return;
-        var id=p.getUniqueId();
-        String key="tpod-starters."+id;
-        var manager=ControlsManager.infuseManager;
-        if(!plugin.getConfig().getBoolean(key)) {
-            if(manager.getInfuse(id)==null && manager.getSecondInfuse(id)==null)
-                manager.setSecondInfuse(id, starters.get(java.util.concurrent.ThreadLocalRandom.current().nextInt(starters.size())));
-            plugin.getConfig().set(key,true);
-            plugin.saveConfig();
-        }
         String url=plugin.getConfig().getString("tpod-pack-url","");
         if(url.isBlank())url=Pack.URL;
         if(!url.isBlank()) p.addResourcePack(pack,url,HexFormat.of().parseHex(url.equals(Pack.URL)?Pack.SHA1:plugin.getConfig().getString("tpod-pack-sha1")), "Infuse",false);
@@ -156,6 +145,7 @@ public final class Scope implements Listener {
         NpcLabel.restore();
     }
 }
+
 
 
 

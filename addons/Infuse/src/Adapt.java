@@ -42,6 +42,10 @@ public class Adapt implements Opcodes {
                 if(ins instanceof LdcInsnNode literal && "infuse".equals(literal.cst) && c.name.endsWith("/InfuseCommand"))literal.cst="infuseadmin";
                 if(ins instanceof LdcInsnNode text && text.cst instanceof String value && value.contains("/infuse "))text.cst=value.replace("/infuse ","/infuseadmin ");
                 if(ins instanceof MethodInsnNode f) {
+                    if(m.name.equals("dropEffect") && f.owner.equals("org/bukkit/World") && f.name.equals("dropItemNaturally")){
+                        m.instructions.set(f,new MethodInsnNode(INVOKESTATIC,"integration/RecipeBook","drop","(Lorg/bukkit/World;Lorg/bukkit/Location;Lorg/bukkit/inventory/ItemStack;)Lorg/bukkit/entity/Item;",false));
+                        continue;
+                    }
                     if(m.name.equals("createByKey") && f.name.equals("setItemMeta")){
                         var model=new InsnList();model.add(new InsnNode(DUP));model.add(new VarInsnNode(ALOAD,0));
                         model.add(call("model","(Lorg/bukkit/inventory/meta/ItemMeta;Ljava/lang/String;)V"));m.instructions.insertBefore(f,model);
@@ -103,6 +107,7 @@ public class Adapt implements Opcodes {
         }
     }
 }
+
 
 
 
