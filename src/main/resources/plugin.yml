@@ -1,5 +1,5 @@
 name: TPoD-SMP-Core
-version: 1.0.48
+version: 1.0.49
 main: de.maxzwo.tpodsmp.SmpCore
 api-version: '26.3'
 author: maxzwo
@@ -68,8 +68,9 @@ commands:
   pvpkits:
     description: Internes Kits-Menue.
   adminworlds:
+    aliases: [adminworld]
     description: Sperrt oder oeffnet Welten.
-    usage: /adminworlds open|close|status
+    usage: /adminworld open|close|status [all|Welt]
   adminrest:
     description: Kontrollierter Survival-Reset.
     usage: /adminrest [confirm <Code>|cancel]
@@ -234,3 +235,4 @@ permissions:
     default: false
   tpodsmp.visualizer:
     default: false
+

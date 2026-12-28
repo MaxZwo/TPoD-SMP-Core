@@ -9,7 +9,7 @@ final class CommandBookSupplement30 {
   out.put("chatcolors",CommandBook.open("Zeigt dir die Chatfarben und Formatierungen."));
   out.put("adminkits",CommandBook.args("Setzt die PvP-Kit-Ausrüstung zurück (auch offline).","/adminkits reset <Spieler|alle>"));
   out.put("pvp",CommandBook.open("Teleportiert dich zur PvP-Arena."));
-  out.put("adminworlds",CommandBook.args("Öffnet oder sperrt die Welten für Spieler.","/adminworlds open|close|status"));
+  out.put("adminworlds",CommandBook.args("Öffnet oder sperrt die Welten für Spieler.","/adminworld open|close|status [all|Welt]"));
   out.put("adminweltreset",CommandBook.args("Verwaltet die gespeicherten Vorlagen von Spawn und PvP.","/adminweltreset status\n/adminweltreset speichern|aktivieren|deaktivieren|abbrechen Lobby|pvp|alle"));
   out.put("ec",CommandBook.open("Öffnet deine Enderchest in der Survival-Welt."));
   out.put("vanish",CommandBook.open("Schaltet deine Unsichtbarkeit um (ab Moderator)."));
@@ -28,3 +28,4 @@ final class CommandBookSupplement30 {
   return Map.copyOf(out);
  }
 }
+

@@ -115,12 +115,12 @@ final class SmpLaunch28 implements Listener {
  }
  boolean survival(World w){if(w==null)return false;String s=core.getConfig().getString("worlds.survival","world");String n=w.getName();return n.equalsIgnoreCase(s)||n.equalsIgnoreCase(s+"_nether")||n.equalsIgnoreCase(s+"_the_end");}
  boolean bypass(Player p){return core.ranks.rank(p)==Ranks.INHABER||core.getConfig().getBoolean("launch.admin-modify-bypass",false)&&core.ranks.admin(p)&&core.ranks.modify.contains(p.getUniqueId());}
- boolean allowed(Player p,World to){return force.contains(p.getUniqueId())||!locked||bypass(p)||p.getWorld().equals(to);}
+ boolean allowed(Player p,World to){return force.contains(p.getUniqueId())||!closed(to)||bypass(p)||p.getWorld().equals(to);}
  void deny(Player p){SmpCore.msg(p,"&cDie Welten sind momentan geschlossen.");}
  void clear(Player p){p.closeInventory();p.setItemOnCursor(null);p.getInventory().clear();p.getInventory().setArmorContents(new org.bukkit.inventory.ItemStack[4]);p.getInventory().setItemInOffHand(null);p.getEnderChest().clear();p.setExp(0);p.setLevel(0);p.setTotalExperience(0);p.setRespawnLocation(null,true);for(var effect:p.getActivePotionEffects())p.removePotionEffect(effect.getType());}
  @EventHandler(priority=EventPriority.HIGHEST) public void join(PlayerJoinEvent e){
   Player p=e.getPlayer();boolean reset=pending.contains(p.getUniqueId());
-  if(!reset&&(!locked||bypass(p)||p.getWorld().getName().equalsIgnoreCase(core.getConfig().getString("worlds.lobby","Lobby"))))return;
+  if(!reset&&(!closed(p.getWorld())||bypass(p)||p.getWorld().getName().equalsIgnoreCase(core.getConfig().getString("worlds.lobby","Lobby"))))return;
   // Run after inventory-profile joins; block commands/interactions until completion.
   if(reset)force.add(p.getUniqueId());
   Bukkit.getScheduler().runTask(core,()->{
@@ -140,9 +140,47 @@ final class SmpLaunch28 implements Listener {
  @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void portal(PlayerPortalEvent e){if(!survival(e.getFrom().getWorld())||e.getTo()==null||!survival(e.getTo().getWorld())||!allowed(e.getPlayer(),e.getTo().getWorld()))e.setCancelled(true);}
  @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void entityPortal(EntityPortalEvent e){if(!survival(e.getFrom().getWorld())||e.getTo()==null||!survival(e.getTo().getWorld()))e.setCancelled(true);}
  @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void ignite(org.bukkit.event.world.PortalCreateEvent e){if(!survival(e.getWorld()))e.setCancelled(true);}
- @EventHandler(priority=EventPriority.HIGHEST) public void respawn(PlayerRespawnEvent e){if(locked&&!bypass(e.getPlayer())&&lobby()!=null)e.setRespawnLocation(lobby());}
+ @EventHandler(priority=EventPriority.HIGHEST) public void respawn(PlayerRespawnEvent e){if(closed(e.getRespawnLocation().getWorld())&&!bypass(e.getPlayer())&&lobby()!=null)e.setRespawnLocation(lobby());}
  @EventHandler(priority=EventPriority.LOWEST) public void pendingCommand(PlayerCommandPreprocessEvent e){if(pending.contains(e.getPlayer().getUniqueId()))e.setCancelled(true);}
  @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true) public void ecBlock(PlayerInteractEvent e){if(!survival(e.getPlayer().getWorld())&&e.getClickedBlock()!=null&&e.getClickedBlock().getType()==Material.ENDER_CHEST)e.setCancelled(true);}
- @EventHandler(priority=EventPriority.HIGHEST) public void commands(PlayerCommandSendEvent e){if(!survival(e.getPlayer().getWorld()))e.getCommands().removeIf(x->Set.of("ec","enderchest").contains(x.substring(x.lastIndexOf(':')+1)));e.getCommands().removeIf(x->x.substring(x.lastIndexOf(':')+1).equals("pvpkits"));if(!core.ranks.admin(e.getPlayer()))e.getCommands().removeIf(x->Set.of("invsee","adminworlds","adminweltreset").contains(x.substring(x.lastIndexOf(':')+1)));}
- boolean command(CommandSender s,String[] a){if(!core.ranks.admin(s))return SmpCore.no(s);if(a.length==1&&Set.of("open","close").contains(a[0].toLowerCase(Locale.ROOT))){locked=a[0].equalsIgnoreCase("close");core.getConfig().set("launch.worlds-locked",locked);core.saveConfig();if(locked&&lobby()!=null)for(Player p:Bukkit.getOnlinePlayers())if(!bypass(p)&&!p.getWorld().equals(lobby().getWorld())){force.add(p.getUniqueId());try{p.teleport(lobby(),PlayerTeleportEvent.TeleportCause.PLUGIN);}finally{force.remove(p.getUniqueId());}}for(Player p:Bukkit.getOnlinePlayers())p.updateCommands();}SmpCore.msg(s,"&eWelten: "+(locked?"&cgeschlossen":"&aoffen")+"&7 | Reset ausstehend: "+pending.size()+" Spieler. /adminworlds open|close|status");return true;}
+ @EventHandler(priority=EventPriority.HIGHEST) public void commands(PlayerCommandSendEvent e){if(!survival(e.getPlayer().getWorld()))e.getCommands().removeIf(x->Set.of("ec","enderchest").contains(x.substring(x.lastIndexOf(':')+1)));e.getCommands().removeIf(x->x.substring(x.lastIndexOf(':')+1).equals("pvpkits"));if(!core.ranks.admin(e.getPlayer()))e.getCommands().removeIf(x->Set.of("invsee","adminworld","adminworlds","adminweltreset").contains(x.substring(x.lastIndexOf(':')+1)));}
+ boolean closed(World world) {
+  if(world==null || world.getName().equalsIgnoreCase(core.getConfig().getString("worlds.lobby","Lobby")))return false;
+  boolean exception=core.getConfig().getStringList("launch.world-exceptions").stream().anyMatch(world.getName()::equalsIgnoreCase);
+  return locked != exception;
+ }
+ List<String> worldTabs(String[] args) {
+  List<String> options=new ArrayList<>();
+  if(args.length==1)options.addAll(List.of("open","close","status"));
+  if(args.length==2){options.add("all");Bukkit.getWorlds().forEach(w->options.add(w.getName()));}
+  return options.stream().filter(x->x.regionMatches(true,0,args[args.length-1],0,args[args.length-1].length())).toList();
+ }
+ boolean command(CommandSender sender,String[] args) {
+  if(!core.ranks.admin(sender))return SmpCore.no(sender);
+  String action=args.length==0?"status":args[0].toLowerCase(Locale.ROOT);
+  String target=args.length<2?"all":String.join(" ",Arrays.copyOfRange(args,1,args.length));
+  boolean all=target.equalsIgnoreCase("all");
+  World world=all?null:Bukkit.getWorld(target);
+  if(!all && world==null){SmpCore.msg(sender,"&cUnbekannte Welt: "+target);return true;}
+  if(action.equals("status")){
+   for(World w:all?Bukkit.getWorlds():List.of(world))SmpCore.msg(sender,"&e"+w.getName()+(closed(w)?" &cgeschlossen":" &aoffen"));
+   return true;
+  }
+  if(!Set.of("open","close").contains(action)){SmpCore.msg(sender,"&e/adminworld open|close|status [all|Welt]");return true;}
+  boolean close=action.equals("close");
+  Location fallback=lobby();
+  if(close && (fallback==null || (!all && world.equals(fallback.getWorld())))){SmpCore.msg(sender,"&cDie Lobby muss als Rückkehrziel verfügbar bleiben.");return true;}
+  List<String> exceptions=new ArrayList<>(core.getConfig().getStringList("launch.world-exceptions"));
+  if(all){locked=close;exceptions.clear();}
+  else {exceptions.removeIf(world.getName()::equalsIgnoreCase);if(locked!=close)exceptions.add(world.getName());}
+  core.getConfig().set("launch.worlds-locked",locked);
+  core.getConfig().set("launch.world-exceptions",exceptions);
+  core.saveConfig();
+  for(Player p:Bukkit.getOnlinePlayers()){
+   if(close && closed(p.getWorld()) && !bypass(p) && !p.teleport(fallback,PlayerTeleportEvent.TeleportCause.PLUGIN))p.kick(Style.text("&cDiese Welt ist geschlossen."));
+   p.updateCommands();
+  }
+  SmpCore.msg(sender,"&e"+(all?"Alle Welten außer der Lobby":world.getName())+(close?" &cgeschlossen.":" &ageöffnet."));
+  return true;
+ }
 }
