@@ -79,7 +79,7 @@ public final class SmpCore extends TPoDPluginV254 implements Listener {
  if(reports.commands.contains(n))return reports.command(s,n,a);
  if(punish.commands.contains(n)){punish.command(s,n,a);return true;}
  if(s instanceof Player p){
- if(Set.of("spawn","lobby","survival","bau-welt").contains(n)){String key=switch(n){case "survival"->"survival";case "bau-welt"->"build";default->"lobby";};String w=getConfig().getString("worlds."+key,switch(key){case "build"->"Bau-Welt";case "survival"->"world";default->"Lobby";});Presentation105.teleport(this,p,n.equals("survival")&&reset!=null&&reset.useFreshSurvivalSpawn()&&Bukkit.getWorld(w)!=null?Bukkit.getWorld(w).getSpawnLocation():getMultiverseSpawn(w),"&e&l►","&7&oZu "+Presentation105.worldName(this,w)+" teleportiert...",.7f);return true;}
+ if(Set.of("spawn","lobby","survival","bau-welt").contains(n)){String key=switch(n){case "survival"->"survival";case "bau-welt"->"build";default->"lobby";};String w=getConfig().getString("worlds."+key,switch(key){case "build"->"Bau-Welt";case "survival"->"world";default->"Lobby";});Presentation105.teleport(this,p,n.equals("survival")&&reset!=null&&reset.useFreshSurvivalSpawn()&&Bukkit.getWorld(w)!=null?Bukkit.getWorld(w).getSpawnLocation():getMultiverseSpawn(w),"&e&l►","&7&oZu "+(n.equals("survival")&&Bukkit.getPluginManager().isPluginEnabled("TPoD-Infuse")?"Infuse":Presentation105.worldName(this,w))+" teleportiert...",.7f);return true;}
  if(n.equals("modify")){if(a.length!=0){msg(p,"&cNutze: &7/modify");return true;}boolean on=!ranks.modify.remove(p.getUniqueId());if(on){ranks.modify.add(p.getUniqueId());if(this.pvp!=null)this.pvp.clearCombat(p.getUniqueId());}ranks.apply(p);wg(p,on);if(!on)mode(p);showModifyTitle(p,on);return true;}
  if(home.commands.contains(n))return home.command(p,n,a);
  if(travel.commands.contains(n))return travel.command(p,n,a);
@@ -144,6 +144,7 @@ public final class SmpCore extends TPoDPluginV254 implements Listener {
  default->{packLoaded.remove(e.getPlayer().getUniqueId());getLogger().warning("SMP-Ressourcenpaket "+PackVersion.VERSION+": "+e.getPlayer().getName()+" – "+e.getStatus()+" (direkte ZIP-URL und SHA1 prüfen)");}}
  if(presentation35!=null)presentation35.update(e.getPlayer());else ranks.refresh(e.getPlayer());}
 }
+
 
 
 

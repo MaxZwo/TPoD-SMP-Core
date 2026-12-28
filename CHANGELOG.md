@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.0.50
+
+- Infuse-Teleportanzeige, direktes /recepi, scrollbares Rezeptbuch und korrigierte Itemtexturen im Infuse-Pack 1.1.
+
 ## 1.0.49
 
 - Einzelne Welten oder alle Spielwelten mit /adminworld öffnen, sperren und abfragen.
@@ -59,4 +63,5 @@
 GitHub Actions kompiliert auf main mit JDK 26 für Java 25 und Paper 26.3. Für neue Releases die Version in plugin.yml erhöhen und oben einen Abschnitt mit der neuen Versionsnummer ergänzen. PackVersion.java muss zur ZIP in resourcepack passen. Vorhandene Releases bleiben unverändert.
 
 Für das erste Release werden die bereits kompilierten Originaldateien aus Commit 80cb8f3 unabhängig vom Neubau verwendet. Ab der nächsten Version ist ein erfolgreicher Build erforderlich.
+
 

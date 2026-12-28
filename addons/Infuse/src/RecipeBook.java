@@ -63,30 +63,25 @@ public final class RecipeBook implements Listener, CommandExecutor {
         if(!(sender instanceof Player p) || !Scope.command(p))return true;
         var recipes=YamlConfiguration.loadConfiguration(new java.io.File(Scope.plugin.getDataFolder(),"recipes.yml")).getConfigurationSection("recipes");
         if(recipes==null){p.sendMessage("Keine Infuse-Rezepte geladen.");return true;}
-        List<ActionButton> buttons=new ArrayList<>();
         List<DialogBody> body=new ArrayList<>();
-        String title="Infuse-Rezepte";
-        String id=args.length==1?args[0]:"";
-        if(recipes.getKeys(false).contains(id)){
+        for(String id:recipes.getKeys(false)) {
             var node=recipes.getConfigurationSection(id);
             ItemStack result=Effects.createByKey(id);
-            if(result==null)return true;
-            Component grid=Component.text("Werkbank\n");
-            for(String row:node.getStringList("shape"))grid=grid.append(Component.text("│ "+String.join(" │ ",row.split(""))+" │\n"));
+            if(result==null || node==null || node.getConfigurationSection("ingredients")==null)continue;
+            Component grid=Component.text(id.substring(0,1).toUpperCase(Locale.ROOT)+id.substring(1))
+                .append(Component.text(Files.exists(mark(id))?" · bereits hergestellt":" · einmal herstellbar"))
+                .append(Component.text("\nWerkbank"));
+            for(String row:node.getStringList("shape"))
+                grid=grid.append(Component.text("\n│ "+String.join(" │ ",row.split(""))+" │"));
             for(String symbol:node.getConfigurationSection("ingredients").getKeys(false)){
                 Material mat=Material.matchMaterial(node.getString("ingredients."+symbol,""));
                 if(mat!=null)grid=grid.append(Component.text("\n"+symbol+"  ")).append(Component.translatable(mat.translationKey()));
             }
+            if(!Scope.hasPack(p)) result.editMeta(meta->meta.setItemModel(null));
             body.add(DialogBody.item(result,DialogBody.plainMessage(grid,260),true,true,48,48));
-            body.add(DialogBody.plainMessage(Component.text(Files.exists(mark(id))?"Bereits hergestellt":"Einmal auf dem SMP herstellbar")));
-            buttons.add(button("Alle Rezepte","/recepi"));
-            title="Infuse · "+id;
-        }else for(String entry:recipes.getKeys(false))buttons.add(button(entry,"/recepi "+entry));
-        var base=DialogBase.create(Component.text(title),null,true,false,DialogBase.DialogAfterAction.CLOSE,body,List.of());
-        p.showDialog(Dialog.create(f->f.empty().base(base).type(DialogType.multiAction(buttons,ActionButton.create(Component.text("Schließen"),null,120,null),2))));
+        }
+        var base=DialogBase.create(Component.text("Infuse-Rezepte"),null,true,false,DialogBase.DialogAfterAction.CLOSE,body,List.of());
+        p.showDialog(Dialog.create(f->f.empty().base(base).type(DialogType.notice(ActionButton.create(Component.text("Schließen"),null,140,null)))));
         return true;
-    }
-    static ActionButton button(String label,String cmd){
-        return ActionButton.create(Component.text(label),null,120,DialogAction.staticAction(ClickEvent.runCommand(cmd)));
     }
 }

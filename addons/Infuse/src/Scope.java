@@ -59,7 +59,7 @@ public final class Scope implements Listener {
         return active(p) && p.getWorld().equals(start.getWorld());
     }
     @EventHandler public void commands(PlayerCommandSendEvent e) {
-        Set<String> local=Set.of("lspark","rspark","ldrain","rdrain","trust","untrust","recipes","controls","infuseadmin");
+        Set<String> local=Set.of("lspark","rspark","ldrain","rdrain","trust","untrust","recipes","recepi","controls","infuseadmin");
         e.getCommands().removeIf(label -> {
             String name=label.substring(label.lastIndexOf(':')+1);
             if(name.equals("survival") || name.equals("survivalsmp"))return true;
@@ -85,7 +85,19 @@ public final class Scope implements Listener {
         if (added && who instanceof Player p) applied.computeIfAbsent(p.getUniqueId(),id -> new HashMap<>()).put(effect.getType(),effect);
         return added;
     }
+    private static final Set<UUID> packLoaded = new HashSet<>();
+    static boolean hasPack(Player p) {return packLoaded.contains(p.getUniqueId());}
+    @EventHandler public void packStatus(PlayerResourcePackStatusEvent e) {
+        if(!pack.equals(e.getID()))return;
+        if(e.getStatus()==PlayerResourcePackStatusEvent.Status.SUCCESSFULLY_LOADED) {
+            if(active(e.getPlayer()))packLoaded.add(e.getPlayer().getUniqueId());
+        } else if(!Set.of("ACCEPTED","DOWNLOADED").contains(e.getStatus().name())) {
+            packLoaded.remove(e.getPlayer().getUniqueId());
+            if(active(e.getPlayer()))plugin.getLogger().info("Infuse-Pack für "+e.getPlayer().getName()+": "+e.getStatus());
+        }
+    }
     static void leave(Player p) {
+        packLoaded.remove(p.getUniqueId());
         var attributes = bases.remove(p.getUniqueId());
         if (attributes != null) attributes.forEach((key,val) -> {var attr=p.getAttribute(key); if(attr!=null)attr.setBaseValue(val);});
         var effects=applied.remove(p.getUniqueId());
@@ -131,6 +143,7 @@ public final class Scope implements Listener {
         var book=new RecipeBook();
         Bukkit.getPluginManager().registerEvents(book,owner);
         owner.getCommand("recipes").setExecutor(book);
+        owner.getCommand("recepi").setExecutor(book);
         owner.getCommand("infuse").setExecutor((s,c,l,a)->{
             if(s instanceof Player p) p.performCommand("tpod-smp-core:survival");
             return true;
@@ -143,6 +156,7 @@ public final class Scope implements Listener {
         NpcLabel.restore();
     }
 }
+
 
 
 
