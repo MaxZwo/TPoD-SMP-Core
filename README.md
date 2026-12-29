@@ -1,5 +1,7 @@
 # TPoD-SMP-Core
 
+[Absprachen und Updateablauf für neue Chats und Entwickler](AGENTS.md)
+
 [Releases](https://github.com/MaxZwo/TPoD-SMP-Core/releases) · [Änderungen](CHANGELOG.md)
 
 GitHub Actions kompiliert mit JDK 26 für Java 25 und Paper 26.3. Gradle baut alle Plugin-Klassen aus den Quellen dieses Commits. Eine ältere Plugin-JAR ist nicht erforderlich.
