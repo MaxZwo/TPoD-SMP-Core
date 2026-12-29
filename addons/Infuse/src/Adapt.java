@@ -40,6 +40,8 @@ public class Adapt implements Opcodes {
             }
             if(c.name.equals("dev/duckiee2/Infuse") && m.name.equals("onEnable")){
                 var reset=argument(0);
+                reset.add(new FieldInsnNode(PUTSTATIC,scope,"plugin","Ldev/duckiee2/Infuse;"));
+                reset.add(new VarInsnNode(ALOAD,0));
                 reset.add(call("resetEquippedOnce","(Ldev/duckiee2/Infuse;)V"));
                 m.instructions.insert(reset);
             }
@@ -118,6 +120,7 @@ public class Adapt implements Opcodes {
         }
     }
 }
+
 
 
 

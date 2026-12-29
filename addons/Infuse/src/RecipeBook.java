@@ -40,12 +40,12 @@ public final class RecipeBook implements Listener, CommandExecutor {
     private static NamespacedKey deathKey(){return new NamespacedKey(Scope.plugin,"death-craft");}
     private static final org.bukkit.persistence.PersistentDataType<String,String> STRING=org.bukkit.persistence.PersistentDataType.STRING;
 
-    private static String effect(ItemStack stack){
+    static String effect(ItemStack stack){
         if(stack==null || !stack.hasItemMeta())return null;
         var model=stack.getItemMeta().getItemModel();
         return model!=null && model.getNamespace().equals("infuse") && Effects.isEffect(stack)?model.getKey():null;
     }
-    private static String generation(String id)throws java.io.IOException{
+    static String generation(String id)throws java.io.IOException{
         Path file=mark(id);
         if(!Files.exists(file))return null;
         String token=Files.readString(file);
@@ -150,6 +150,7 @@ public final class RecipeBook implements Listener, CommandExecutor {
         return true;
     }
 }
+
 
 
 

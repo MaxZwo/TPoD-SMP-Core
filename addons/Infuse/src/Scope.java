@@ -16,7 +16,7 @@ import org.bukkit.plugin.Plugin;
 import org.bukkit.potion.*;
 
 public final class Scope implements Listener {
-    static Infuse plugin;
+    public static Infuse plugin;
     static Plugin core;
     static final UUID pack = UUID.fromString("6e12efc1-08a4-4cce-b9e6-927f954b3893");
     static final Map<UUID,Map<Attribute,Double>> bases = new HashMap<>();
@@ -24,6 +24,7 @@ public final class Scope implements Listener {
 
     public static void model(org.bukkit.inventory.meta.ItemMeta meta,String key) {
         meta.setItemModel(new NamespacedKey("infuse",key));
+        Stones.describe(meta,key);
     }
     public static boolean world(World w) {
         String base = core.getConfig().getString("worlds.survival","world");
@@ -154,6 +155,7 @@ public final class Scope implements Listener {
         plugin=owner;
         core=Bukkit.getPluginManager().getPlugin("TPoD-SMP-Core");
         Bukkit.getPluginManager().registerEvents(new Scope(),owner);
+        Stones.install(owner);
         var book=new RecipeBook();
         Bukkit.getPluginManager().registerEvents(book,owner);
         owner.getCommand("recipes").setExecutor(book);
@@ -170,6 +172,8 @@ public final class Scope implements Listener {
         NpcLabel.restore();
     }
 }
+
+
 
 
 

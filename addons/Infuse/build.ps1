@@ -20,14 +20,15 @@ $hash=(Get-FileHash $publishedPack -Algorithm SHA1).Hash.ToLowerInvariant()
 if($hash -ne '68155ce836b5b7a0ba775719505938a7897b8bfa'){throw 'Infuse-Pack 1.2 stimmt nicht mit dem Release überein'}
 $url='https://raw.githubusercontent.com/MaxZwo/TPoD-SMP-Core/v1.0.51/resourcepack/Infuse-1.2.zip'
 [IO.File]::WriteAllText("$PWD/build/Pack.java","package integration; final class Pack {static final String URL=`"$url`", SHA1=`"$hash`";}")
-@('-cp',('"'+$cp.Replace('\','/')+'"'),'-proc:none','--release','21','-d','build/plugin','src/Scope.java','src/NpcLabel.java','src/RecipeBook.java','build/Pack.java') | Set-Content -Encoding ascii build/pluginargs
+@('-cp',('"'+$cp.Replace('\','/')+'"'),'-proc:none','--release','21','-d','build/plugin','src/Scope.java','src/NpcLabel.java','src/RecipeBook.java','src/Stones.java','build/Pack.java') | Set-Content -Encoding ascii build/pluginargs
 & "$jdk/javac" '@build/pluginargs'
 if($LASTEXITCODE){throw 'Integration'}
-$yml=(Get-Content build/plugin/plugin.yml -Raw).Replace("version: '1.3.2'","version: '1.3.2-tpod.6'").Replace('name: Infuse','name: TPoD-Infuse').Replace('  infuse:',"  infuse:`n  infuseadmin:").Replace("  recipes:","  recipes:`n    description: Infuse-Rezeptbuch`n  recipe:`n    description: Infuse-Rezeptbuch").Replace('  controls:','').Replace('authors:',"depend: [TPoD-SMP-Core]`nauthors:")
+$yml=(Get-Content build/plugin/plugin.yml -Raw).Replace("version: '1.3.2'","version: '1.3.2-tpod.7'").Replace('name: Infuse','name: TPoD-Infuse').Replace('  infuse:',"  infuse:`n  steinfreigabe:`n    permission: infuse.admin`n  infuseadmin:").Replace("  recipes:","  recipes:`n    description: Infuse-Rezeptbuch`n  recipe:`n    description: Infuse-Rezeptbuch").Replace('  controls:','').Replace('authors:',"depend: [TPoD-SMP-Core]`nauthors:")
 [IO.File]::WriteAllText((Resolve-Path build/plugin/plugin.yml),$yml)
 Add-Content build/plugin/config.yml "`ntpod-pack-url: ''`ntpod-pack-sha1: '$hash'"
 & "$jdk/jar" cf ../TPoD-Infuse.jar -C build/plugin .
 if($LASTEXITCODE){throw 'JAR'}
+
 
 
 
